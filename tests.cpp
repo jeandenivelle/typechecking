@@ -277,10 +277,8 @@ intermediate::function tests::arrayconv( )
 }
 
 
-void tests::add_nat( regexp::defmap& defs )
+void tests::add_nat( regexp::defmap& defs, interpreter::program& prog )
 {
-   std::cout << "Constructing Natural Numbers:\n";
-
    using namespace regexp;
 
    auto zero = expr( flt_sel, { false, {{ usel( "?zero" ), true }} } );
@@ -301,8 +299,8 @@ void tests::add_nat( regexp::defmap& defs )
    succ = tuple( { succ, expr( ref_ident, identifier( ) + "even" ) } );
    auto odd = identifier( ) + "odd";
    defs. insert( { odd, succ } );
-
 }
+
 
 
 void tests::add_fol( regexp::defmap& defs, interpreter::program& prog )
@@ -397,31 +395,31 @@ void tests::add_fol( regexp::defmap& defs, interpreter::program& prog )
 
    // Term:
 
-   prog. fields. emplace( identifier( ) + "sel", fielddef( fld_scalar, 0, fol + "term", fol + "term" ));
-   prog. fields. emplace( identifier( ) + "index", fielddef( fld_scalar, 1, fol + "term", fol + "term" + "debruijn" ));
-   prog. fields. emplace( identifier( ) + "func", fielddef( fld_scalar, 1, fol + "term", fol + "term" + "appl" ));
-   prog. fields. emplace( identifier( ) + "sub", fielddef( fld_repeated, 2, fol + "term", fol + "term" + "appl" ));
+   prog. fields. emplace( identifier( ) + "sel", fielddef( fld_scalar, 0, fol, fol + "term" ));
+   prog. fields. emplace( identifier( ) + "index", fielddef( fld_scalar, 1, fol, fol + "term" + "debruijn" ));
+   prog. fields. emplace( identifier( ) + "func", fielddef( fld_scalar, 1, fol, fol + "term" + "appl" ));
+   prog. fields. emplace( identifier( ) + "sub", fielddef( fld_repeated, 2, fol, fol + "term" + "appl" ));
 
    // Form:
 
-   prog. fields. emplace( identifier( ) + "sel", fielddef( fld_scalar, 0, fol + "form", fol + "form" ));
+   prog. fields. emplace( identifier( ) + "sel", fielddef( fld_scalar, 0, fol, fol + "form" ));
 
-   prog. fields. emplace( identifier( ) + "pred", fielddef( fld_scalar, 1, fol + "form", fol + "term" + "atom" ));
-   prog. fields. emplace( identifier( ) + "sub", fielddef( fld_repeated, 2, fol + "form", fol + "term" + "atom" ));
+   prog. fields. emplace( identifier( ) + "pred", fielddef( fld_scalar, 1, fol, fol + "term" + "atom" ));
+   prog. fields. emplace( identifier( ) + "sub", fielddef( fld_repeated, 2, fol, fol + "term" + "atom" ));
 
-   prog. fields. emplace( identifier( ) + "sub1", fielddef( fld_scalar, 1, fol + "form", fol + "equality" ));
-   prog. fields. emplace( identifier( ) + "sub2", fielddef( fld_scalar, 2, fol + "form", fol + "equality" ));
+   prog. fields. emplace( identifier( ) + "sub1", fielddef( fld_scalar, 1, fol, fol + "equality" ));
+   prog. fields. emplace( identifier( ) + "sub2", fielddef( fld_scalar, 2, fol, fol + "equality" ));
 
-   prog. fields. emplace( identifier( ) + "sub", fielddef( fld_scalar, 1, fol + "form", fol + "unary" ));
+   prog. fields. emplace( identifier( ) + "sub", fielddef( fld_scalar, 1, fol, fol + "unary" ));
 
-   prog. fields. emplace( identifier( ) + "sub1", fielddef( fld_scalar, 1, fol + "form", fol + "binary" ));
-   prog. fields. emplace( identifier( ) + "sub2", fielddef( fld_scalar, 2, fol + "form", fol + "binary" ));
+   prog. fields. emplace( identifier( ) + "sub1", fielddef( fld_scalar, 1, fol, fol + "binary" ));
+   prog. fields. emplace( identifier( ) + "sub2", fielddef( fld_scalar, 2, fol, fol + "binary" ));
 
-   prog. fields. emplace( identifier( ) + "sub", fielddef( fld_repeated, 2, fol + "form", fol + "term" + "nary" ));
+   prog. fields. emplace( identifier( ) + "sub", fielddef( fld_repeated, 2, fol, fol + "term" + "nary" ));
 }
 
 
-void tests::add_modal( regexp::defmap& defs )
+void tests::add_modal( regexp::defmap& defs, interpreter::program& prog )
 {
 #if 0
    std::cout << "Adding adjectives on modal formula:\n";
@@ -440,14 +438,13 @@ void tests::add_modal( regexp::defmap& defs )
 }
 
 
-void tests::add_basictypes( regexp::defmap& defs )
+void tests::add_types( regexp::defmap& defs, interpreter::program& prog )
 {
    using namespace regexp;
 
    auto standard = identifier( ) + "std";
    defs. insert( { standard + "u64", any_u64( ) } );
    defs. insert( { standard + "char", any_char( ) } ); 
-
 }
 
 
@@ -520,15 +517,22 @@ void tests::add_subst( interpreter::program& prog )
    {
       block init; 
       auto br = instruction(
-         ins_branch, 
+         ins_branch_sel, 
          term( tm_fieldof,
             term( tm_variable, std::string( "fm" )), 
             identifier( ) + "sel" ),
-            { { property( folid, folid + "aa" ), 1 },
-              { property( folid, folid + "bb" ), 2 }} );
+            100, 
+            { { usel( "?equals" ), 1 },
+              { usel( "?forall" ), 2 }} );
       init. append( std::move( br ));
 
       lift. emplace( 0, std::move( init ));
+   }
+
+   {
+      block quant;
+      quant. append( instruction( ins_nop ));
+      lift. emplace( 2, std::move( quant ));
    }
  
    std::cout << lift << "\n";

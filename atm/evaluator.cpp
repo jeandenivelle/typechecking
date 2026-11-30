@@ -34,7 +34,7 @@ atm::state atm::evaluator::run( const data::tree& tr ) const
    case data::dat_sel:
       {
          if( det. delta_sel. size( ) == 1 )
-            return det. delta_sel. front( ). apply( tr. view_usel( ). s( ));
+            return det. delta_sel. front( ). apply( tr. view_selector( ). s( ));
          else
             return det. trap;
       }
@@ -108,7 +108,18 @@ void atm::evaluator::print( std::ostream& out ) const
 
    out << "Accepting States:\n";
    for( const auto& acc : accept )
-      out << "   " << acc. first << " -> " << acc. second << "\n";
+   {
+      out << "   " << acc. first << ": {";
+      for( auto p = acc. second. begin( ); p != acc. second. end( ); ++ p )
+      {
+         if( p != acc. second. begin( )) 
+            out << ", ";
+         else
+            out << " ";
+         out << *p; 
+      }
+      out << " }\n";
+   }
    out << "\n";
 }
 
@@ -142,16 +153,21 @@ atm::make_evaluator( const translator& trans )
    for( const auto& u : uses )
       std::cout << u. first << " " << u. second << "\n";
    std::cout << "\n\n";
+
    for( const auto& ch : sub. checked )
    {
-      // We have S -> q. We iterator through S. 
-      // If S accepts something, then q must accept it in the result.
+      // Pair ch has form S -> q. We iterate through S. 
+      // If S accepts something, then the merged state q must also accept it.
 
       for( auto s : ch. first )
       {
          auto range = uses. equal_range(s); 
-         for( auto p = range. first; p != range. second; ++ p )
-            eval. accept. emplace( ch. second, p -> second );
+         if( range. first != range. second )
+         {
+            auto& set = eval. accept[ ch. second ]; 
+            for( auto p = range. first; p != range. second; ++ p )
+               set. insert( p -> second );
+         }
       }
    }
 

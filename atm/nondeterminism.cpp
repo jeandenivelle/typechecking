@@ -142,7 +142,7 @@ atm::stateset atm::run( const simple& smp, const data::tree& tr )
 
    case data::dat_sel:
       {
-         stateset res = apply( smp. delta_sel, tr. view_usel( ). s( ));
+         stateset res = apply( smp. delta_sel, tr. view_selector( ). s( ));
          close_eps( smp, res );
          return res;
       }

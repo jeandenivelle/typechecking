@@ -2,7 +2,7 @@
 #ifndef INTERPRETER_CONFIGURATION_
 #define INTERPRETER_CONFIGURATION_
 
-#include "funcdef.h"
+#include "program.h"
 
 namespace interpreter
 {
@@ -13,43 +13,29 @@ namespace interpreter
 
    struct configuration
    {
-      program::functio;
-      funcdef::block_iterator blk;
+      const program* prog;                  // Not owning! 
+      program::func_iterator func;          // Apart from this, we have 
+      funcdef::block_iterator blk;          // two iterators.
       size_t index; 
 
-      std::unordered_map< std::string, value > variables;
+      std::unordered_map< std::string, valorref > variables;
       bool tracing;
 
-      configuration( const funcdef* func )
-         : func( func ),
-           blk( func -> body. find(0)),  
-           tracing( false ) 
+      configuration( const program* prog, program::func_iterator func )
+         : prog( prog ), 
+           func( func ),
+           blk( func -> second. body. find(0)), 
+           index(0), tracing( false ) 
       { }  
-
-      bool wellformed( ) const
-         { return index < blk -> second. size( ); }
 
       const instruction& getinstruction( ) const
          { return blk -> second. at( index ); }
 
-      void printposition( std::ostream& out ) const
-      {
-         out << "In function " << func -> first;
-         out << " at position " << blk -> first << index;
-      }
+      valorref eval( const term& tm );
+         // We are not const, because valorref may be a non-const reference to
+         // a local variable.
 
-      void printeverything( std::ostream& out ) const
-      {
-         printposition( out ); 
-         out << "\n";
-#if 0
-         for( const auto& r : variables )
-            out << "   " << r. first << " / " << r. second << "\n";
-#endif
-      }
-
-      void step( )  
-         { ++ index; }
+      void print( std::ostream& out ) const;
 
    }; 
        

@@ -26,7 +26,7 @@ void data::tree::print ( std::ostream& out ) const
       return; 
 
    case dat_sel:
-      out << view_usel( ). s( );
+      out << view_selector( ). s( );
       return;
 
    case dat_u64:

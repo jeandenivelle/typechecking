@@ -1,5 +1,4 @@
 
-
 #include "interpreter/program.h"
 
 #include "data/constructors.h"
@@ -17,7 +16,6 @@
 #include "atm/builder.h"
 
 #include "interpreter/basictypes.h"
-#include "interpreter/varmap.h"
 #include "interpreter/funcdef.h"
 #include "interpreter/configuration.h"
 
@@ -126,46 +124,56 @@ int main( int argc, char* arcgv[] )
 #endif
 
    interpreter::program prog;
+
+   {
+      regexp::defmap defs; 
+      tests::add_nat( defs, prog );
+      std::cout << defs << "\n";
+
+      atm::translator trans;
+      trans. insert( defs );
+
+      prog. automata. emplace( identifier( ) + "nat",
+                               make_evaluator( trans ));
+   }
+
+   {
+      regexp::defmap defs; 
+      tests::add_fol( defs, prog );
+      std::cout << defs << "\n";
+
+      atm::translator trans;
+      trans. insert( defs );
+
+      prog. automata. emplace( identifier( ) + "fol",
+                               make_evaluator( trans ));
+   }
+
+   {
+      regexp::defmap defs;
+      tests::add_types( defs, prog );
+      std::cout << defs << "\n";
+      
+      atm::translator trans;
+      trans. insert( defs );
  
-   regexp::defmap fol; 
-   tests::add_fol( fol, prog );
-   std::cout << fol << "\n";
+      prog. automata. emplace( identifier( ) + "types",
+                               make_evaluator( trans ));
+   } 
+
    tests::add_subst( prog );
    std::cout << prog << "\n";
 
-   std::vector< interpreter::value > values;
-   values. push_back( tests::formula( ));
-   values. push_back( data::u64(2));
-   values. push_back( data::u64(3));
+   std::vector< interpreter::valorref > vals;
+   vals. emplace_back( interpreter::flav_val, tests::formula( ));
+   vals. emplace_back( interpreter::flav_val, data::u64(2));
+   vals. emplace_back( interpreter::flav_val, data::u64(3));
 
-   prog. exec( prog. functions. equal_range( identifier( ) + "lift" ). first -> second, std::move( values ));
+   prog. exec( prog. functions. equal_range( identifier( ) + "lift" ). first, std::move( vals ));
 
    return 0;
 
-   regexp::defmap standard;
-   tests::add_basictypes( standard );
-   std::cout << standard << "\n"; 
 
-   std::cout << tests::formula( ) << "\n";
-
-   atm::translator fol_trans;
-   fol_trans. insert( fol );
-   
-#if 0
-   std::cout << "NONDETERMINISTIC:\n";
-   std::cout << fol_trans << "\n";
-
-   auto eval = make_evaluator( fol_trans ); 
-   std::cout << "EVALUATOR:\n";
-   std::cout << eval << "\n";
-#endif
-   std::cout << fol_trans << "\n";
-   std::cout << "nondet: " << run( fol_trans. shared, tests::formula( )) << "\n";
-#if 0
-   std::cout << "det:    " << eval. run( tests::formula( )) << "\n";
-#endif
-   
-   return 0;
 #if 0
    auto f = tests::mixing( );
    // auto f = tests::repeated( );

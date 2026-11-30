@@ -11,10 +11,8 @@ void interpreter::funcdef::print( std::ostream& out ) const
    out << "\n";
 
    out << "Body:\n";
-   for( size_t i = 0; i != body. size( ); ++ i )
-   {
-      out << '#' << i << ": " << body. at(i) << "\n";
-   }
+   for( const auto& bl : body )
+      out << '#' << bl. first << ": " << bl. second << "\n";
 }
 
 

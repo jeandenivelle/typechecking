@@ -10,19 +10,14 @@
 
 namespace tests
 {
-   void add_nat( regexp::defmap& defs );
+   void add_nat( regexp::defmap& defs, interpreter::program& prog );
       // Add regular expressions for natural numbers, 
       // even and odd numbers, and other subtypes.
 
    void add_fol( regexp::defmap& defs, interpreter::program& prog );
-      // Add regular expressions for first-order formula
-      // and its subtypes.
+   void add_modal( regexp::defmap& defs, interpreter::program& prog );
 
-   void add_modal( regexp::defmap& defs );
-      // Add modal formulas.
-
-   void add_basictypes( regexp::defmap& defs );
-      // Add a few basic types.
+   void add_types( regexp::defmap& defs, interpreter::program& prog );
 
    intermediate::function mixing( );
    intermediate::function arrayconv( ); 

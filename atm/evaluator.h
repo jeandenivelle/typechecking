@@ -12,10 +12,10 @@ namespace atm
    struct evaluator
    {
       simple det;
-      std::multimap< state, identifier, state::less > accept;
+      std::map< state, identifier::set, state::less > accept;
  
       void minimize( );
-         // Maybe not useful.
+         // Maybe not needed, perhaps even harmful.
 
       evaluator( simple&& det ) noexcept 
          : det( std::move( det ))

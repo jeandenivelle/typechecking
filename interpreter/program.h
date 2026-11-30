@@ -17,10 +17,11 @@ namespace interpreter
    struct program
    {
 
-      identifier::map< atm::evaluator > toptypes;
-         // The top types are not subtypes of another type.
+      identifier::map< atm::evaluator > automata;
 
       identifier::multimap< fielddef > fields; 
+      using field_iterator =
+            identifier::multimap< fielddef > :: const_iterator;
 
       identifier::multimap< funcdef > functions; 
       using func_iterator = 
@@ -30,9 +31,17 @@ namespace interpreter
       program( const program& ) = default;
       program& operator = ( const program& ) = default;
 
-      value 
-      exec( const funcdef& func, std::vector< value > values ) const;
-         // values are the values of the actual parameters.
+      atm::state 
+      run_automaton( const identifier& top, valorref& val ) const; 
+      
+      field_iterator 
+      resolve( valorref& arg, field_iterator f1, field_iterator f2 ) const;
+         // It should be that by doing ++ on f1, one eventually reaches f2.
+         // f1, f2 are typically obtained by calling equal_range( ).
+ 
+      valorref
+      exec( program::func_iterator func, 
+            std::vector< valorref > actual ) const;
 
       void print( std::ostream& out ) const; 
    };

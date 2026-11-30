@@ -46,12 +46,12 @@
 %sources
    selector.cpp
    basictypes.cpp
-   label.cpp
    instruction.cpp
    term.cpp
    program.cpp
    fielddef.cpp
    funcdef.cpp
+   configuration.cpp
 
 %dir Source/intermediate
 %sources

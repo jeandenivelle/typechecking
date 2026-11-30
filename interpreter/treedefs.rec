@@ -8,7 +8,7 @@
 %option variable      { tm_variable } => # var : std::string
 %option u64           { tm_u64 } => # u : uint64_t 
 %option double        { tm_double } => # d : double 
-%option fieldof       { tm_fieldof } => tm : term, # fld : identifier
+%option fieldof       { tm_fieldof } => tm : term, # name : identifier
 %h_incl {
    #include "tvm/includes.h"
    #include "identifier.h"
@@ -22,12 +22,13 @@
 
 %option nop           { ins_nop } =>
 %option assignment    { ins_assign } =>  
-%option branch        { ins_branch } =>
-   arg : term, [ prop : property, target : size_t ]
+%option branch_bool   { ins_branch_bool } =>
+   pivot : term, dflt : size_t, [ choice : bool, target : size_t ] 
+%option branch_sel    { ins_branch_sel } =>
+   pivot : term, dflt : size_t, [ choice : usel, target : size_t ]
 
 %h_incl {
    #include "tvm/includes.h"
-   #include "label.h"
    #include "basictypes.h"
    #include "term.h"
 }
