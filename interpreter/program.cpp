@@ -87,7 +87,7 @@ interpreter::program::run_automaton( const identifier& name,
 #endif
 }
 
-
+#if 0
 interpreter::program::field_iterator
 interpreter::program::resolve( valorref& arg, const identifier& fld ) const
 {
@@ -118,6 +118,7 @@ interpreter::program::resolve( valorref& arg, const identifier& fld ) const
    }
 #endif
 }
+#endif
 
 
 void interpreter::program::print( std::ostream& out ) const

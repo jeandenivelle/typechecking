@@ -42,7 +42,6 @@ namespace interpreter
          // a local variable.
 
       void print( std::ostream& out ) const;
-
    }; 
 
    valorref call( const program* prog, program::userfunc_iterator func,

@@ -395,14 +395,14 @@ void tests::add_fol( regexp::defmap& defs, interpreter::program& prog )
 
    // Term:
 
-   prog. fields. emplace( identifier( ) + "sel", fielddef( fld_scalar, 0, fol, fol + "term" ));
+   prog. fields. emplace( identifier( ) + "sel" + "$1", fielddef( fld_scalar, 0, fol, fol + "term" ));
    prog. fields. emplace( identifier( ) + "index", fielddef( fld_scalar, 1, fol, fol + "term" + "debruijn" ));
    prog. fields. emplace( identifier( ) + "func", fielddef( fld_scalar, 1, fol, fol + "term" + "appl" ));
    prog. fields. emplace( identifier( ) + "sub", fielddef( fld_repeated, 2, fol, fol + "term" + "appl" ));
 
    // Form:
 
-   prog. fields. emplace( identifier( ) + "sel", fielddef( fld_scalar, 0, fol, fol + "form" ));
+   prog. fields. emplace( identifier( ) + "sel" + "$2", fielddef( fld_scalar, 0, fol, fol + "form" ));
 
    prog. fields. emplace( identifier( ) + "pred", fielddef( fld_scalar, 1, fol, fol + "term" + "atom" ));
    prog. fields. emplace( identifier( ) + "sub", fielddef( fld_repeated, 2, fol, fol + "term" + "atom" ));

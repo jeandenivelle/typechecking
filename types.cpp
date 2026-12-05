@@ -22,7 +22,6 @@
 
 int main( int argc, char* arcgv[] ) 
 {
-
    auto tr = data::constr_tuple( { data::tree( data::dat_unit ),
                             data::tree( data::dat_bool, true ),
                             data::tree( data::dat_u64, (uint64_t) 400 ), 

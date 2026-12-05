@@ -28,7 +28,7 @@ void interpreter::usercode::print( std::ostream& out ) const
    {
       out << "Parameters\n";
       for( size_t i = 0; i != parameters. size( ); ++ i )
-         out << "   " << parameters[i] << "  -> " << parnames[i] << "\n";
+         out << "   " << parameters[i] << " -> " << parnames[i] << "\n";
       out << "\n";
    }
 

@@ -1,6 +1,7 @@
 
 #include "configuration.h"
 #include "data/constructors.h"
+#include "cacher.h"
 
 interpreter::valorref 
 interpreter::call( const program* prog, program::userfunc_iterator func,
@@ -27,36 +28,43 @@ restart:
       ++ conf. index;
       goto restart;
 
-#if 0
-   case ins_init_u64:
+   case ins_init:
       {
-         auto init = ins. view_init_u64( );
-         auto res = conf. eval( init. tm( ));
-         std::cout << "res = " << res << "\n";
+         auto init = ins. view_init( );
+         auto val = conf. eval( init. tm( ));
+         std::cout << "val = " << val << "\n";
          if( res. aspointer( ) -> sel( ) != data::dat_u64 )
             throw std::logic_error( "init, not u64" );
          conf. variables. emplace( init. var( ), valorref( flav_val, * res. aspointer( )));
          ++ conf. index;
          goto restart;
       }
-#endif
+
   case ins_branch:
       {
          auto br = ins. view_branch( );
-         auto res = conf. eval( br. pivot( ));
-         std::cout << "res = " << res << "\n";
-#if 0
-         for( size_t i = 0; i != br. size( ); ++ i )
+         auto pivot = conf. eval( br. pivot( ));
+         std::cout << "pivot = " << pivot << "\n";
+
+         for( size_t i = 0; i + 1 < br. size( ); ++ i )
          {
-            if( br. choice(i) == res. get_sel( ))
-            {
-               conf. blk = func -> second. body. find( br. target(i));
-               conf. index = 0;
-               goto restart;
-            }
+            if( br. choice(i). sel( ) != br. choice(i+1). sel( ))
+               throw std::logic_error( "branch: types differ" );
          }
-         throw std::logic_error( "we need to jump to the default" );
-#endif
+
+         if( pivot. sel( ) == data::dat_sel )
+         {
+            for( size_t i = 0; i != br. size( ); ++ i )
+            {
+               if( br. choice(i). view_selector( ). val( ) == pivot. get_sel( ))
+               {
+                  conf. blk = func -> second. code. find( br. target(i));
+                  conf. index = 0;
+                  goto restart;
+               }
+            }
+            throw std::logic_error( "we need to jump to the default" );
+         }
       }
    }
    std::cout << conf << "\n";
@@ -97,23 +105,40 @@ interpreter::configuration::eval( const term& tm )
       {
          auto fld = tm. view_fieldof( );
          valorref sub = eval( fld. tm( )); 
-#if 0
-         auto f = prog -> fields. equal_range( fld. name( )); 
-         auto picked = prog -> resolve( sub, f. first, f. second );
-         if( picked == f. second )
-            throw std::logic_error( "could not pick" ); 
-         std::cout << picked -> second << "\n";
-         size_t index = ( picked -> second ). index;
+         std::cout << sub << "\n";
+         auto glb = prog -> fields. lower_bound( fld. name( )); 
+            // Greatest lower bound. 
 
+         std::vector< program::field_iterator > candidates;
+         cacher ch( prog );
+
+         while( glb != prog -> fields. end( ) && prefix( fld. name( ), glb -> first ))
+         {
+            if( ch. has( sub. aspointer( ), glb -> second. precond ))
+               candidates. push_back( glb ); 
+            ++ glb;
+         }
+
+         for( const auto& c : candidates )
+         {
+            std::cout << "   " << ( c -> first ) << "\n";
+         }
+
+         if( candidates. size( ) == 0 )
+            throw std::logic_error( "no field found" );
+         if( candidates. size( ) > 1 )
+            throw std::logic_error( "field ambiguous" );
+
+         std::cout << ch << "\n";
+         auto index = candidates. front( ) -> second. index; 
          if( sub. flav == flav_ref || sub. flav == flav_constref )
             return valorref( flav_constref, & sub. aspointer( ) -> view_tuple( ). val( index ));
          else
             throw std::logic_error( "dontknow" );
-#endif
       }
 
 #if 0
-      // All nice, but must be rewritten:
+      // All very nice, but it must be rewritten:
    case tm_eq64:
    case tm_ne64:
    case tm_lt64:
@@ -145,7 +170,7 @@ interpreter::configuration::eval( const term& tm )
  
    }
 
-   std::cout << "did not know how to evaluate: " << tm << "\n\n";
+   std::cout << "do not know how to evaluate: " << tm << "\n\n";
    std::abort( );
 }
 
@@ -153,7 +178,7 @@ interpreter::configuration::eval( const term& tm )
 void interpreter::configuration::print( std::ostream& out ) const
 {
    out << "in function " << ( func -> first );
-   out << "[ #" << ( blk -> first ) << ", " << index << " ]\n";
+   out << "[ block " << ( blk -> first ) << ", " << index << " ]\n";
    for( const auto& v : variables )
       out << "   " << v. first << " : " << v. second << "\n";
 }

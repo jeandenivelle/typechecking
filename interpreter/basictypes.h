@@ -54,6 +54,9 @@ namespace interpreter
       const data::tree* aspointer( ) const; 
       data::tree* aspointer( );
 
+
+      data::selector sel( ) const { return aspointer( ) -> sel( ); }
+
       usel get_sel( ) const
          { return aspointer( ) -> view_selector( ). val( ); } 
 
@@ -70,7 +73,7 @@ namespace interpreter
       identifier label;
 
       void print( std::ostream& out ) const
-         { out << "run atm " << automaton << " for label" << label; } 
+         { out << "in atm " << automaton << " the label " << label; } 
    };
 
 }

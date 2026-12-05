@@ -46,10 +46,6 @@ namespace interpreter
       atm::state 
       run_automaton( const identifier& top, valorref& val ) const; 
       
-      field_iterator resolve( valorref& arg, const identifier& fld ) const;
-         // It should be that by doing ++ on f1, one eventually reaches f2.
-         // f1, f2 are typically obtained by calling equal_range( ).
- 
       void print( std::ostream& out ) const; 
    };
 

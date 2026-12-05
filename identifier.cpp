@@ -49,21 +49,19 @@ bool operator < ( const identifier& id1, const identifier& id2 )
 
 bool prefix( const identifier& id1, const identifier& id2 )
 {
-   if( id1. size( ) <= id2. size( ))
-   {
-      auto p1 = id1. begin( );
-      auto p2 = id2. begin( );
-
-      while( p1 != id1. end( ))
-      {
-         if( *p1 != *p2 )
-            return false;
-         ++ p1; ++ p2;
-      }
-      return true;
-   }
-   else
+   if( id1. size( ) > id2. size( ))
       return false;
+
+   auto p1 = id1. begin( );
+   auto p2 = id2. begin( );
+
+   while( p1 != id1. end( ))
+   {
+      if( *p1 != *p2 )
+         return false;
+      ++ p1; ++ p2;
+   }
+   return true;
 }
 
 
