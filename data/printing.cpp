@@ -7,7 +7,7 @@ void data::tree::print ( std::ostream& out ) const
    switch( sel( )) 
    {
    case dat_never:
-      out << view_never( ). n( ); 
+      out << view_never( ). val( ); 
       return;
 
    case dat_unit: 
@@ -15,30 +15,30 @@ void data::tree::print ( std::ostream& out ) const
       return; 
 
    case dat_bool:
-      if( view_bool( ). b( ))
+      if( view_bool( ). val( ))
          out << "true";	
       else
          out << "false";
       return; 
 
    case dat_char:
-      out << '\'' << view_char(). c( ) << '\''; 
+      out << '\'' << view_char(). val( ) << '\''; 
       return; 
 
    case dat_sel:
-      out << view_selector( ). s( );
+      out << view_selector( ). val( );
       return;
 
    case dat_u64:
-      out << view_u64( ). u( );
+      out << view_u64( ). val( );
       return;
 
    case dat_integer:
-      out << view_integer( ). i( );
+      out << view_integer( ). val( );
       return;
 
    case dat_double:
-      out << view_double(). d( );
+      out << view_double(). val( );
       return;
 
    case dat_tuple:

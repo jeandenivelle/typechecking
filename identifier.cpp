@@ -11,6 +11,7 @@ operator << ( util::hashbuilder& b, const identifier& id )
    return b;
 }
 
+
 bool operator == ( const identifier& id1, const identifier& id2 )
 {
    if( id1. size( ) != id2. size( ))
@@ -29,6 +30,7 @@ bool operator == ( const identifier& id1, const identifier& id2 )
    return true;
 }
 
+
 bool operator < ( const identifier& id1, const identifier& id2 ) 
 {
    auto p1 = id1. begin( );
@@ -42,6 +44,26 @@ bool operator < ( const identifier& id1, const identifier& id2 )
    }
 
    return p1 == id1. end( ) && p2 != id2. end( ); 
+}
+
+
+bool prefix( const identifier& id1, const identifier& id2 )
+{
+   if( id1. size( ) <= id2. size( ))
+   {
+      auto p1 = id1. begin( );
+      auto p2 = id2. begin( );
+
+      while( p1 != id1. end( ))
+      {
+         if( *p1 != *p2 )
+            return false;
+         ++ p1; ++ p2;
+      }
+      return true;
+   }
+   else
+      return false;
 }
 
 

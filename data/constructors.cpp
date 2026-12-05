@@ -1,17 +1,22 @@
 
 #include "constructors.h"
 
-data::tree data::usel( const char* c )
+data::tree data::constr_bool( bool b )
+{
+   return tree( dat_bool, b );
+}
+
+data::tree data::constr_sel( const char* c )
 {
    return tree( dat_sel, ::usel(c));
 }
 
-data::tree data::u64( size_t i )
+data::tree data::constr_u64( size_t i )
 {
    return tree( dat_u64, (size_t) i );
 }
 
-data::tree data::string( std::string_view str )
+data::tree data::constr_string( std::string_view str )
 {
    data::tree res = tree( dat_array, { } );
    for( char c : str )
@@ -20,18 +25,18 @@ data::tree data::string( std::string_view str )
    return res; 
 }
 
-data::tree data::tuple( const std::vector< tree > & sub )
+data::tree data::constr_tuple( const std::vector< tree > & sub )
 {
-   data::tree res = tree( dat_tuple, { } );
+   tree res = tree( dat_tuple, { } );
    for( const auto& s : sub )
       res. view_tuple( ). push_back(s);
 
    return res;
 }
 
-data::tree data::array( const std::vector< tree > & sub )
+data::tree data::constr_array( const std::vector< tree > & sub )
 {
-   data::tree res = tree( dat_array, { } );
+   tree res = tree( dat_array, { } );
    for( const auto& s : sub )
       res. view_array( ). push_back(s);
 

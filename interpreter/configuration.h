@@ -2,29 +2,35 @@
 #ifndef INTERPRETER_CONFIGURATION_
 #define INTERPRETER_CONFIGURATION_
 
+#include <vector>
+#include <iostream>
+
 #include "program.h"
 
 namespace interpreter
 {
 
-   // We use the C++ recursion for function calls. Because
-   // of this, we have no stack. I we are ever going to compile
+   // We use the built-in recursion of C++ for function calls. Because
+   // of this, we have no stack. If we are ever going to compile
    // this language, we will do the same. We will compile into C.
 
    struct configuration
    {
       const program* prog;                  // Not owning! 
-      program::func_iterator func;          // Apart from this, we have 
-      funcdef::block_iterator blk;          // two iterators.
+      program::userfunc_iterator func;    
+      usercode::block_iterator blk;  
       size_t index; 
 
       std::unordered_map< std::string, valorref > variables;
+      std::vector< data::tree > temporaries;
+         // Should be cleared after every expression, same way as in C++.
+
       bool tracing;
 
-      configuration( const program* prog, program::func_iterator func )
+      configuration( const program* prog, program::userfunc_iterator func )
          : prog( prog ), 
            func( func ),
-           blk( func -> second. body. find(0)), 
+           blk( func -> second. code. find(0)), 
            index(0), tracing( false ) 
       { }  
 
@@ -38,7 +44,14 @@ namespace interpreter
       void print( std::ostream& out ) const;
 
    }; 
-       
+
+   valorref call( const program* prog, program::userfunc_iterator func,
+                  std::vector< valorref > actual );
+
+   valorref call( const program* prog, program::primfunc_iterator prim,
+                  const std::vector< valorref > actual );
+
+
 }
 
 #endif

@@ -8,13 +8,14 @@
 
 namespace data
 {
-   tree usel( const char* c );
-   tree u64( size_t ind );
+   tree constr_bool( bool b );
+   tree constr_sel( const char* c );
+   tree constr_u64( size_t ind );
 
-   tree tuple( const std::vector< tree > & sub );
-   tree array( const std::vector< tree > & sub );
+   tree constr_tuple( const std::vector< tree > & sub );
+   tree constr_array( const std::vector< tree > & sub );
 
-   tree string( std::string_view v );
+   tree constr_string( std::string_view v );
       // A string is just an array of characters.
 }
 

@@ -1,16 +1,23 @@
 
 %dir interpreter
 
+// We use duck typing here. Our main concern at this point,
+// is checking if the variable taxonomy (using values/references
+// in a non-standard way to preserve value semantics as much as possible)
+// would work.
+
 %namespace interpreter
 
-%define term          ( tm_u64 )
+%define term          ( tm_variable )
 
 %option variable      { tm_variable } => # var : std::string
-%option u64           { tm_u64 } => # u : uint64_t 
-%option double        { tm_double } => # d : double 
+%option constant      { tm_constant } => # val : data::tree
 %option fieldof       { tm_fieldof } => tm : term, # name : identifier
+%option function      { tm_function } => [ arg : term ], # name : identifier
+
 %h_incl {
    #include "tvm/includes.h"
+   #include "data/tree.h"
    #include "identifier.h"
 }
 
@@ -21,11 +28,12 @@
 %define instruction   ( ins_nop )
 
 %option nop           { ins_nop } =>
-%option assignment    { ins_assign } =>  
-%option branch_bool   { ins_branch_bool } =>
-   pivot : term, dflt : size_t, [ choice : bool, target : size_t ] 
-%option branch_sel    { ins_branch_sel } =>
-   pivot : term, dflt : size_t, [ choice : usel, target : size_t ]
+%option branch        { ins_branch } =>
+   pivot : term, dflt: size_t, [ choice : data::tree, target : size_t ] 
+
+%option init          { ins_init } => tm : term, # var : std::string
+%option assign        { ins_assign } => tm : term, # var : std::string
+%option procedure     { ins_procedure } => [ arg : term ], # name : identifier
 
 %h_incl {
    #include "tvm/includes.h"

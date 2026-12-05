@@ -23,7 +23,7 @@
 int main( int argc, char* arcgv[] ) 
 {
 
-   auto tr = data::tuple( { data::tree( data::dat_unit ),
+   auto tr = data::constr_tuple( { data::tree( data::dat_unit ),
                             data::tree( data::dat_bool, true ),
                             data::tree( data::dat_u64, (uint64_t) 400 ), 
                             data::tree( data::dat_integer, bigint( 500 )),
@@ -43,7 +43,7 @@ int main( int argc, char* arcgv[] )
                               regexp::expr( regexp::type_double ) } );
    ex = regexp::expr( regexp::tup_fill, ex, 
                       { regexp::expr( regexp::flt_char,
-                                 stepfunc< char, bool > ( false, {{ 'a', true }} )),
+                                 stepfunc< char, bool > ( false, {{ 'c', true }} )),
                         regexp::expr( regexp::type_unit ) } );
 
    std::cout << ex << "\n";
@@ -57,12 +57,12 @@ int main( int argc, char* arcgv[] )
 
       std::cout << trans << "\n";
       std::cout << "nondet: " << run( trans. shared, tr ) << "\n";
-
+      
       atm::evaluator eval = make_evaluator( trans ); 
       std::cout << eval << "\n"; 
 
       std::cout << run( trans. shared, tr ) << "\n";
-      std::cout << eval. run( tr ) << "\n";
+      // std::cout << eval. run( tr ) << "\n";
    }
 
 #if 0
@@ -144,6 +144,13 @@ int main( int argc, char* arcgv[] )
 
       atm::translator trans;
       trans. insert( defs );
+   
+      std::cout << tests::formula( ) << "\n";
+      // std::cout << trans << "\n";
+      atm::evaluator eval = make_evaluator( trans );
+      std::cout << eval << "\n";
+
+      std::cout << eval. run( tests::formula( )) << "\n";
 
       prog. automata. emplace( identifier( ) + "fol",
                                make_evaluator( trans ));
@@ -166,10 +173,10 @@ int main( int argc, char* arcgv[] )
 
    std::vector< interpreter::valorref > vals;
    vals. emplace_back( interpreter::flav_val, tests::formula( ));
-   vals. emplace_back( interpreter::flav_val, data::u64(2));
-   vals. emplace_back( interpreter::flav_val, data::u64(3));
+   vals. emplace_back( interpreter::flav_val, data::constr_u64(2));
+   vals. emplace_back( interpreter::flav_val, data::constr_u64(3));
 
-   prog. exec( prog. functions. equal_range( identifier( ) + "lift" ). first, std::move( vals ));
+   call( &prog, prog. userfuncs. find( identifier( ) + "lift" ), std::move( vals ));
 
    return 0;
 

@@ -177,7 +177,8 @@ atm::builder atm::oneword( std::vector< state > word )
       }
 
       std::cout << "   " << *it << " / " << freq << "\n";
-      bld. addcircular( { *it }, freq );
+      bld. addcircular( { *it }, freq );  
+         // Probably should be linear.
       it = next;
    }
 

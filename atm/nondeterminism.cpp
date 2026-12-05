@@ -127,22 +127,21 @@ atm::stateset atm::run( const simple& smp, const data::tree& tr )
    
    case data::dat_bool:
       {
-         stateset res = apply( smp. delta_bool, tr. view_bool( ). b( ));
+         stateset res = apply( smp. delta_bool, tr. view_bool( ). val( ));
          close_eps( smp, res );
          return res;
       }
  
    case data::dat_char:
       {
-         stateset res = apply( smp. delta_char, tr. view_char( ). c( ));
+         stateset res = apply( smp. delta_char, tr. view_char( ). val( ));
          close_eps( smp, res );  
-         std::cout << tr << " -> " << res << "\n"; 
          return res;
       }
 
    case data::dat_sel:
       {
-         stateset res = apply( smp. delta_sel, tr. view_selector( ). s( ));
+         stateset res = apply( smp. delta_sel, tr. view_selector( ). val( ));
          close_eps( smp, res );
          return res;
       }
@@ -151,7 +150,7 @@ atm::stateset atm::run( const simple& smp, const data::tree& tr )
       {
          stateset res;
          for( const auto& u : smp. delta_u64 )
-            res. insert( u. apply( tr. view_u64( ). u( )) );
+            res. insert( u. apply( tr. view_u64( ). val( )) );
          close_eps( smp, res );
          return res;
       }
@@ -160,7 +159,7 @@ atm::stateset atm::run( const simple& smp, const data::tree& tr )
       {
          stateset res;
          for( const auto& u : smp. delta_integer )
-            res. insert( u. apply( tr. view_integer( ). i( )) );
+            res. insert( u. apply( tr. view_integer( ). val( )) );
          close_eps( smp, res );
          return res;
       }
@@ -185,7 +184,6 @@ atm::stateset atm::run( const simple& smp, const data::tree& tr )
             res = apply_tuple( smp, res, sub ); 
             close_eps( smp, res ); 
          }
-         std::cout << tr << " -> " << res << "\n";
          return res;
       }
 
@@ -201,7 +199,6 @@ atm::stateset atm::run( const simple& smp, const data::tree& tr )
             res = apply_set( smp, res, sub ); 
             close_eps( smp, res );
          }
-         std::cout << tr << " -> " << res << "\n";
          return res;
       }
 

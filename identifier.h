@@ -88,7 +88,7 @@ inline identifier operator + ( identifier id, const char* c )
 
 bool operator == ( const identifier& id1, const identifier& id2 );
 bool operator < ( const identifier& id1, const identifier& id2 ); 
-
+bool prefix( const identifier& id1, const identifier& id2 );
  
 std::ostream& operator << ( std::ostream& out, const identifier& id );
 util::hashbuilder& operator << ( util::hashbuilder&, const identifier& id );

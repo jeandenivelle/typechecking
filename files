@@ -52,6 +52,7 @@
    fielddef.cpp
    funcdef.cpp
    configuration.cpp
+   overloadset.cpp
 
 %dir Source/intermediate
 %sources

@@ -18,7 +18,7 @@ atm::state atm::evaluator::run( const data::tree& tr ) const
    case data::dat_bool:
       {
          if( det. delta_bool. size( ) == 1 )
-            return det. delta_bool. front( ). apply( tr. view_bool( ). b( ));
+            return det. delta_bool. front( ). apply( tr. view_bool( ). val( ));
          else
             return det. trap;
       }
@@ -26,7 +26,7 @@ atm::state atm::evaluator::run( const data::tree& tr ) const
      case data::dat_char:
       {
          if( det. delta_char. size( ) == 1 )
-            return det. delta_char. front( ). apply( tr. view_char( ). c( ));
+            return det. delta_char. front( ). apply( tr. view_char( ). val( ));
          else
             return det. trap;
       }
@@ -34,7 +34,7 @@ atm::state atm::evaluator::run( const data::tree& tr ) const
    case data::dat_sel:
       {
          if( det. delta_sel. size( ) == 1 )
-            return det. delta_sel. front( ). apply( tr. view_selector( ). s( ));
+            return det. delta_sel. front( ). apply( tr. view_selector( ). val( ));
          else
             return det. trap;
       }
@@ -42,7 +42,7 @@ atm::state atm::evaluator::run( const data::tree& tr ) const
    case data::dat_u64:
       {
          if( det. delta_u64. size( ) == 1 )
-            return det. delta_u64. front( ). apply( tr. view_u64( ). u( ));
+            return det. delta_u64. front( ). apply( tr. view_u64( ). val( ));
          else
             return det. trap;
       }
@@ -50,7 +50,7 @@ atm::state atm::evaluator::run( const data::tree& tr ) const
    case data::dat_integer:
       {
          if( det. delta_integer. size( ) == 1 )
-            return det. delta_integer. front( ). apply( tr. view_integer( ). i( ));
+            return det. delta_integer. front( ). apply( tr. view_integer( ). val( ));
          else
             return det. trap;
       }

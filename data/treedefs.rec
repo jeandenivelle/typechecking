@@ -6,14 +6,14 @@
 
 %define tree ( dat_unit )
 
-%option never     { dat_never }     => n : never
+%option never     { dat_never }     => val : never
 %option unit      { dat_unit }      => 
-%option bool      { dat_bool }      => b : bool
-%option char      { dat_char }      => c : char
-%option selector  { dat_sel }       => s : usel
-%option u64       { dat_u64 }       => u : uint64_t
-%option integer   { dat_integer }   => i : bigint 
-%option double    { dat_double }    => d : double 
+%option bool      { dat_bool }      => val : bool
+%option char      { dat_char }      => val : char
+%option selector  { dat_sel }       => val : usel
+%option u64       { dat_u64 }       => val : uint64_t
+%option integer   { dat_integer }   => val : bigint 
+%option double    { dat_double }    => val : double 
 
 %option tuple { dat_tuple } => [ val : tree ]
    // We are agnostic about the question whether

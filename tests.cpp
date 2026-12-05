@@ -53,7 +53,7 @@ intermediate::function tests::mixing( )
                     flatterm( flat_field, m0, exactident( identifier( ) + "op", 0 ), { } )));
 
    rep. push_back( statement( stat_assign, p ++, gamma0, 
-                             flatterm( flat_selconst, usel( "zero" ))));
+                             flatterm( flat_selconst, constr_sel( "zero" ))));
 
    rep. push_back( statement( stat_assign, p ++, gamma1, 
                               flatterm( flat_eq, beta0, gamma0 )));
@@ -451,11 +451,11 @@ void tests::add_types( regexp::defmap& defs, interpreter::program& prog )
 data::tree
 tests::nat( unsigned int n )
 {
-   auto res = data::usel( "?zero" );
+   auto res = data::constr_sel( "?zero" );
    // res = data::tuple( { res } ); 
    while( n != 0 )
    {
-      res = data::tuple( { data::usel( "?succ" ), res } ); 
+      res = data::constr_tuple( { data::constr_sel( "?succ" ), res } ); 
       -- n;
    }
    return res;
@@ -465,34 +465,34 @@ data::tree tests::formula( )
 {
    // forall x : p(x,0).
 
-   auto zero = data::string( "zero" );
+   auto zero = data::constr_string( "zero" );
 
-   zero = data::tuple( 
-      { data::usel( "?appl" ), zero, 
-        data::array( {} ) } );
+   zero = data::constr_tuple( 
+      { data::constr_sel( "?appl" ), zero, 
+        data::constr_array( {} ) } );
 
-   auto db = data::u64(0);
-   db = data::tuple( { data::usel( "?debruijn" ), db } );
+   auto db = data::constr_u64(0);
+   db = data::constr_tuple( { data::constr_sel( "?debruijn" ), db } );
 
-   auto p = data::string( "p" );
+   auto p = data::constr_string( "p" );
 
-   p = data::tuple( 
-      { data::usel( "?atom" ), p, 
-        data::array( { zero, db } ) } );
+   p = data::constr_tuple( 
+      { data::constr_sel( "?atom" ), p, 
+        data::constr_array( { zero, db } ) } );
 
    // We need the sort of natural numbers:
 
-   auto s = data::tuple(
-      { data::usel( "?def" ), 
-        data::string( "Nat" )
+   auto s = data::constr_tuple(
+      { data::constr_sel( "?def" ), 
+        data::constr_string( "Nat" )
       } );
 
-   s = data::tuple( { s, data::array( { } ) } );
+   s = data::constr_tuple( { s, data::constr_array( { } ) } );
 
-   auto vt = data::tuple( { data::string( "x" ), s } );
+   auto vt = data::constr_tuple( { data::constr_string( "x" ), s } );
 
-   return data::tuple( 
-      { data::usel( "?forall" ), data::array( { vt } ), p } );
+   return data::constr_tuple( 
+      { data::constr_sel( "?forall" ), data::constr_array( { vt } ), p } );
 }
 
 
@@ -503,40 +503,40 @@ void tests::add_subst( interpreter::program& prog )
    auto folid = identifier( ) + "fol";
    auto standid = identifier( ) + "std";
 
-   interpreter::funcdef lift( flav_val, { folid + "form", folid + "form" } );
+   interpreter::usercode lift( flav_val, { folid + "form", folid + "form" } );
 
-   lift. parameters. push_back( { "fm", { flav_val, true, 
-      { folid + "form", folid + "form" }}} );
+   std::cout << "before\n\n";
+   lift. addparameter( "fm", flav_val, { folid + "form", folid + "form" } );
+   lift. addparameter( "depth", flav_val, { standid + "u64", standid + "u64" } );
 
-   lift. parameters. push_back( { "depth", { flav_val, true,
-      { standid + "u64", standid + "u64" }}} );
-
-   lift. parameters. push_back( { "dist ", { flav_val, true,
-      { standid + "u64", standid + "u64" }}} );
+   lift. addparameter( "dist ", flav_val, { standid + "u64", standid + "u64" } );
 
    {
       block init; 
       auto br = instruction(
-         ins_branch_sel, 
+         ins_branch, 
          term( tm_fieldof,
             term( tm_variable, std::string( "fm" )), 
             identifier( ) + "sel" ),
-            100, 
-            { { usel( "?equals" ), 1 },
-              { usel( "?forall" ), 2 }} );
+            100u, 
+            { { data::constr_sel( "?equals" ), 1u },
+              { data::constr_sel( "?forall" ), 2u }} );
       init. append( std::move( br ));
-
-      lift. emplace( 0, std::move( init ));
+      lift. code. emplace( 0, std::move( init ));
    }
 
    {
       block quant;
       quant. append( instruction( ins_nop ));
-      lift. emplace( 2, std::move( quant ));
+      quant. append( instruction( ins_init, 
+                        term( tm_constant, data::constr_u64(0) ), "i" ));
+
+      lift. code. emplace( 2, std::move( quant ));
    }
- 
+
    std::cout << lift << "\n";
-   prog. functions. emplace( identifier( ) + "lift", std::move( lift ));
+
+   prog. userfuncs. emplace( identifier( ) + "lift", std::move( lift ));
  
 }
 
