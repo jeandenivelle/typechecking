@@ -73,7 +73,7 @@ namespace interpreter
       identifier label;
 
       void print( std::ostream& out ) const
-         { out << "in atm " << automaton << " the label " << label; } 
+         { out << "automaton " << automaton << " requires label " << label; } 
    };
 
 }

@@ -67,24 +67,25 @@ void interpreter::block::print( std::ostream& out ) const
       out << "   " << i << " :   " << instr. at(i) << "\n";
 }
 
-
-atm::state 
-interpreter::program::run_automaton( const identifier& name, 
-                                     valorref& val ) const
+void
+interpreter::declaration::print( std::ostream& out ) const
 {
+   out << flav << " : " << precond;
+}
 
-   std::cout << "Running " << name << "\n";
-#if 0
-   auto p = val. cached. find( name );
-   if( p == val. cached. end( ))
+
+void interpreter::signature::print( std::ostream& out ) const
+{
+   out << "(";
+   for( auto p = argtypes. begin( ); p != argtypes. end( ); ++ p )
    {
-      atm::state q = automata. at( name ). run( *val. aspointer( ));
-      val. cached. emplace( name, q );
-      return q;
-   } 
-   else
-      return p -> second;
-#endif
+      if( p != argtypes. begin( ))
+         out << ", ";
+      else
+         out << " ";
+      out << *p;
+   }
+   out << " ) -> " << restype;
 }
 
 #if 0
@@ -121,25 +122,54 @@ interpreter::program::resolve( valorref& arg, const identifier& fld ) const
 #endif
 
 
+void interpreter::program::insert( identifier name, fielddef fld )
+{
+   auto& vect = fields[ name ];
+   vect. push_back( std::move( fld )); 
+}
+
+
+void 
+interpreter::program::insert( identifier name, signature sig, usercode code )
+{
+   auto& vect = signatures[ name ];
+   size_t nr = vect. size( );
+   vect. push_back( std::move( sig ));
+   userfuncs[ name ]. emplace( nr, std::move( code )); 
+}
+
 void interpreter::program::print( std::ostream& out ) const
 {
    out << "Program:\n\n";
 
-   if( userfuncs. size( ))
-   {
-      out << "User Functions:\n";
-      for( const auto& func : userfuncs )
-         out << func. first << ": " << func. second;
-      out << "\n";
-   }
-
    if( fields. size( ))
    {
       out << "Fields:\n";
-      for( const auto& fld : fields )
-         out << "   " << fld. first << ": " << fld. second << "\n";
+      for( const auto& id : fields )
+      {
+         out << "   " << id. first << "\n";
+         for( size_t i = 0; i != id. second. size( ); ++ i ) 
+            out << "      " << i << " : " << id. second[i] << "\n"; 
+      }
       out << "\n";
    }
 
+   for( const auto& id : signatures ) 
+   {
+      out << "   " << id. first << "\n"; 
+      for( size_t i = 0; i != id. second. size( ); ++ i ) 
+         out << "      " << i << " : " << id. second[i] << "\n";
+   }
+
+   for( const auto& id: userfuncs )
+   {
+      out << "   "  << id. first << "\n";
+      for( const auto& f : id. second )
+      {
+         out << "      " << f. first << ": ";
+         out << f. second;
+      }
+   }
+ 
 }
 

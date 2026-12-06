@@ -50,7 +50,8 @@
    term.cpp
    program.cpp
    fielddef.cpp
-   funcdef.cpp
+   usercode.cpp
+   primitive.cpp
    configuration.cpp
    overloadset.cpp
 

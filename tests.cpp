@@ -395,27 +395,27 @@ void tests::add_fol( regexp::defmap& defs, interpreter::program& prog )
 
    // Term:
 
-   prog. fields. emplace( identifier( ) + "sel" + "$1", fielddef( fld_scalar, 0, fol, fol + "term" ));
-   prog. fields. emplace( identifier( ) + "index", fielddef( fld_scalar, 1, fol, fol + "term" + "debruijn" ));
-   prog. fields. emplace( identifier( ) + "func", fielddef( fld_scalar, 1, fol, fol + "term" + "appl" ));
-   prog. fields. emplace( identifier( ) + "sub", fielddef( fld_repeated, 2, fol, fol + "term" + "appl" ));
+   prog. insert( identifier( ) + "sel", fielddef( fld_scalar, 0, fol, fol + "term" ));
+   prog. insert( identifier( ) + "index", fielddef( fld_scalar, 1, fol, fol + "term" + "debruijn" ));
+   prog. insert( identifier( ) + "func", fielddef( fld_scalar, 1, fol, fol + "term" + "appl" ));
+   prog. insert( identifier( ) + "sub", fielddef( fld_repeated, 2, fol, fol + "term" + "appl" ));
 
    // Form:
 
-   prog. fields. emplace( identifier( ) + "sel" + "$2", fielddef( fld_scalar, 0, fol, fol + "form" ));
+   prog. insert( identifier( ) + "sel", fielddef( fld_scalar, 0, fol, fol + "form" ));
 
-   prog. fields. emplace( identifier( ) + "pred", fielddef( fld_scalar, 1, fol, fol + "term" + "atom" ));
-   prog. fields. emplace( identifier( ) + "sub", fielddef( fld_repeated, 2, fol, fol + "term" + "atom" ));
+   prog. insert( identifier( ) + "pred", fielddef( fld_scalar, 1, fol, fol + "term" + "atom" ));
+   prog. insert( identifier( ) + "sub", fielddef( fld_repeated, 2, fol, fol + "term" + "atom" ));
 
-   prog. fields. emplace( identifier( ) + "sub1", fielddef( fld_scalar, 1, fol, fol + "equality" ));
-   prog. fields. emplace( identifier( ) + "sub2", fielddef( fld_scalar, 2, fol, fol + "equality" ));
+   prog. insert( identifier( ) + "sub1", fielddef( fld_scalar, 1, fol, fol + "equality" ));
+   prog. insert( identifier( ) + "sub2", fielddef( fld_scalar, 2, fol, fol + "equality" ));
 
-   prog. fields. emplace( identifier( ) + "sub", fielddef( fld_scalar, 1, fol, fol + "unary" ));
+   prog. insert( identifier( ) + "sub", fielddef( fld_scalar, 1, fol, fol + "unary" ));
 
-   prog. fields. emplace( identifier( ) + "sub1", fielddef( fld_scalar, 1, fol, fol + "binary" ));
-   prog. fields. emplace( identifier( ) + "sub2", fielddef( fld_scalar, 2, fol, fol + "binary" ));
+   prog. insert( identifier( ) + "sub1", fielddef( fld_scalar, 1, fol, fol + "binary" ));
+   prog. insert( identifier( ) + "sub2", fielddef( fld_scalar, 2, fol, fol + "binary" ));
 
-   prog. fields. emplace( identifier( ) + "sub", fielddef( fld_repeated, 2, fol, fol + "term" + "nary" ));
+   prog. insert( identifier( ) + "sub", fielddef( fld_repeated, 2, fol, fol + "term" + "nary" ));
 }
 
 
@@ -503,13 +503,7 @@ void tests::add_subst( interpreter::program& prog )
    auto folid = identifier( ) + "fol";
    auto standid = identifier( ) + "std";
 
-   interpreter::usercode lift( flav_val, { folid + "form", folid + "form" } );
-
-   std::cout << "before\n\n";
-   lift. addparameter( "fm", flav_val, { folid + "form", folid + "form" } );
-   lift. addparameter( "depth", flav_val, { standid + "u64", standid + "u64" } );
-
-   lift. addparameter( "dist ", flav_val, { standid + "u64", standid + "u64" } );
+   interpreter::usercode lift( { "fm", "depth", "dist" } );
 
    {
       block init; 
@@ -536,7 +530,13 @@ void tests::add_subst( interpreter::program& prog )
 
    std::cout << lift << "\n";
 
-   prog. userfuncs. emplace( identifier( ) + "lift", std::move( lift ));
+   auto sig = interpreter::signature( 
+      { { flav_val, { folid + "form", folid + "form" }},
+        { flav_val, { standid + "u64", standid + "u64" }}, 
+        { flav_val, { standid + "u64", standid + "u64" }} },
+        { flav_val, { folid + "form", folid + "form" }} );
+
+   prog. insert( identifier( ) + "lift", std::move( sig ), std::move( lift ));
  
 }
 

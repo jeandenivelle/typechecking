@@ -12,8 +12,10 @@
 
 %option variable      { tm_variable } => # var : std::string
 %option constant      { tm_constant } => # val : data::tree
-%option fieldof       { tm_fieldof } => tm : term, # name : identifier
-%option function      { tm_function } => [ arg : term ], # name : identifier
+%option fieldof       { tm_fieldof } => 
+                               tm : term, # name : identifier
+%option function      { tm_function } => 
+                               [ arg : term ], # name : identifier
 
 %h_incl {
    #include "tvm/includes.h"
