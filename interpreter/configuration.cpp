@@ -55,7 +55,7 @@ restart:
          {
             for( size_t i = 0; i != br. size( ); ++ i )
             {
-               if( br. choice(i). view_selector( ). val( ) == pivot. get_sel( ))
+               if( br. choice(i). view_selector( ). val( ) == pivot. view_sel( ))
                {
                   conf. blk = func -> code. find( br. target(i));
                   conf. index = 0;
@@ -90,8 +90,8 @@ interpreter::configuration::eval( const term& tm )
             std::cout << "variable: " << tm. view_variable( ). var( ) << "\n";
             throw std::logic_error( "did not find variable" );
          }
- 
-         return p -> second. makereference( );
+
+         throw std::logic_error( "fix this" ); 
       }
 
    case tm_constant:

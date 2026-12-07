@@ -17,32 +17,19 @@ const char* interpreter::getcstring( flavour flav )
 }
 
 
-interpreter::valorref
-interpreter::valorref::makereference( ) 
-{
-   switch( flav )
-   {
-   case flav_val:
-      return valorref( flav_ref, & val. value( ));
-
-   }
-   std::cout << "getreference: " << flav << "\n\n"; 
-
-}
-
-
 const data::tree* 
 interpreter::valorref::aspointer( ) const
 {
    switch( flav )
    {
+   case flav_val:
    case flav_constval:
       return & val. value( ); 
+   case flav_ref:
    case flav_constref:
       return pntr;
    }
-   std::cout << "aspointer: " << flav << "\n\n";
-   throw std::logic_error( "non-const access to const value requested" );
+   throw std::logic_error( "reached the unreachable" );
 }
 
 
@@ -69,6 +56,10 @@ interpreter::valorref::print( std::ostream& out ) const
    {
    case flav_val:
       out << "value( " << val. value( ) << " )";
+      return;
+
+   case flav_constval:
+      out << "constvalue( " << val. value( ) << " )";
       return;
 
    case flav_constref:

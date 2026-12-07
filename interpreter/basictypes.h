@@ -26,15 +26,15 @@ namespace interpreter
 
       const data::tree* pntr; 
          // We don't bother to put pntr in an optional, because
-         // it's not owning. Managing the constness is a real problem. 
+         // it's not owning. 
 
       valorref( flavour flav, data::tree tr )
-         : flav( flav_val ),
+         : flav( flav ),
            val( std::move( tr )),
            pntr( nullptr )
       { 
          if( flav != flav_val && flav != flav_constval )
-            throw std::logic_error( "need value flavour" );
+            throw std::logic_error( "value constructor needs value flavour" );
       }
 
       valorref( flavour flav, const data::tree* tr )
@@ -42,14 +42,12 @@ namespace interpreter
            pntr( tr )
       {
          if( flav != flav_ref && flav != flav_constref )
-            throw std::logic_error( "need reference flavour" );
+            throw std::logic_error( "ref constructor needs reference flavour" );
       }
 
       valorref( valorref&& ) noexcept = default;
       valorref& operator = ( valorref&& ) noexcept = default;
          // We really don't want uncontrolled copying.
-
-      valorref makereference( );
 
       const data::tree* aspointer( ) const; 
       data::tree* aspointer( );
@@ -57,11 +55,20 @@ namespace interpreter
 
       data::selector sel( ) const { return aspointer( ) -> sel( ); }
 
-      usel get_sel( ) const
+      usel view_sel( ) const
          { return aspointer( ) -> view_selector( ). val( ); } 
 
-      uint64_t get_u64( ) const 
+      char view_char( ) const
+         { return aspointer( ) -> view_char( ). val( ); }
+
+      uint64_t view_u64( ) const 
          { return aspointer( ) -> view_u64( ). val( ); }
+
+      bigint view_integer( ) const
+         { return aspointer( ) -> view_integer( ). val( ); }
+
+      double view_double( ) const
+         { return aspointer( ) -> view_double( ). val( ); }
  
       void print( std::ostream& out ) const;
    };
