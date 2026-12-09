@@ -53,6 +53,13 @@ void interpreter::instruction::print( std::ostream& out ) const
          out << "init " << init. var( ) << " = " << init. tm( ); 
          return; 
       }
+
+   case ins_goto:
+      {
+         auto go = view_goto( );
+         out << "goto " << go. target( );
+         return;
+      }
    }
    
    std::cout << sel( ) << "\n";

@@ -76,7 +76,6 @@ intermediate::function tests::mixing( )
 
       auto cond = statement( stat_branch, p ++, { c1, c2 } );
 
-
       c1 = statement( stat_block, p ++,
          { statement( stat_iftrue, p ++, beta2 ),
            statement( stat_goto, p ++, label( "inc", 0 )) } );
@@ -443,8 +442,12 @@ void tests::add_types( regexp::defmap& defs, interpreter::program& prog )
    using namespace regexp;
 
    auto standard = identifier( ) + "std";
-   defs. insert( { standard + "u64", any_u64( ) } );
    defs. insert( { standard + "char", any_char( ) } ); 
+   defs. insert( { standard + "u64", any_u64( ) } );
+   defs. insert( { standard + "integer", any_integer( ) } );
+   defs. insert( { standard + "double", any_double( ) } );
+
+   prog. insert( identifier( ) + "add", 
 }
 
 
@@ -524,8 +527,16 @@ void tests::add_subst( interpreter::program& prog )
       quant. append( instruction( ins_nop ));
       quant. append( instruction( ins_init, 
                         term( tm_constant, data::constr_u64(0) ), "i" ));
+      quant. append( instruction( ins_goto, 3u ));
 
       lift. code. emplace( 2, std::move( quant ));
+   }
+
+   {
+      block quantloop;
+      quantloop. append( instruction( ins_nop ));
+      
+      lift. code. emplace( 3u, std::move( quantloop ));
    }
 
    std::cout << lift << "\n";

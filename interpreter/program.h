@@ -56,6 +56,7 @@ namespace interpreter
       program& operator = ( const program& ) = default;
 
       void insert( identifier name, fielddef fld );
+      void insert( identifier name, signature sig, primitive prim );
       void insert( identifier name, signature sig, usercode code );
 
       void print( std::ostream& out ) const; 

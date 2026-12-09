@@ -35,6 +35,7 @@
 
 %option init          { ins_init } => tm : term, # var : std::string
 %option assign        { ins_assign } => tm : term, # var : std::string
+%option goto          { ins_goto } => target : size_t
 %option procedure     { ins_procedure } => [ arg : term ], # name : identifier
 
 %h_incl {

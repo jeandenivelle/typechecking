@@ -20,6 +20,21 @@ interpreter::call( const program* prog, const usercode* func,
 
 restart:
    conf. temporaries. clear( );
+
+   if( conf. blk == func -> code. end( ))
+   {
+      std::cout << "undefined block\n";
+      std::cout << conf << "\n";
+      throw std::logic_error( "stopping" );
+   }
+
+   if( conf. index >= conf. blk -> second. size( ))
+   {
+      std::cout << "fell over the border\n";
+      std::cout << conf << "\n";
+      throw std::logic_error( "stopping" );
+   }
+
    instruction ins = conf. getinstruction( );
 
    switch( ins. sel( ))
@@ -27,17 +42,6 @@ restart:
    case ins_nop:
       ++ conf. index;
       goto restart;
-
-   case ins_init:
-      {
-         auto init = ins. view_init( );
-         auto val = conf. eval( init. tm( ));
-         std::cout << "val = " << val << "\n";
-
-         conf. variables. emplace( init. var( ), valorref( flav_val, * val. aspointer( )));
-         ++ conf. index;
-         goto restart;
-      }
 
   case ins_branch:
       {
@@ -67,6 +71,25 @@ restart:
 
       }
 
+   case ins_init:
+      {
+         auto init = ins. view_init( );
+         auto val = conf. eval( init. tm( ));
+         std::cout << "initval = " << val << "\n";
+
+         conf. variables. emplace( init. var( ), 
+                                   valorref( flav_val, *val. aspointer( )));
+         ++ conf. index;
+         goto restart;
+      }
+
+   case ins_goto:
+      {
+         auto go = ins. view_goto( );
+         conf. blk = func -> code. find( go. target( ));
+         conf. index = 0;
+         goto restart;
+      }
    }
    std::cout << conf << "\n";
    std::cout << "exec:  " << ins << "\n\n";
@@ -75,13 +98,13 @@ restart:
 }
 
 
-
 interpreter::valorref
 interpreter::configuration::eval( const term& tm ) 
 {
+   std::cout << "evaluating: " << tm << "\n";
+
    switch( tm. sel( ))
    {
-
    case tm_variable:
       {
          auto p = variables. find( tm. view_variable( ). var( ));
@@ -91,7 +114,14 @@ interpreter::configuration::eval( const term& tm )
             throw std::logic_error( "did not find variable" );
          }
 
-         throw std::logic_error( "fix this" ); 
+         std::cout << ( p -> second ) << "\n"; 
+         switch( p -> second. flav )
+         {
+         case flav_val:
+            return valorref( flav_ref, p -> second. aspointer( )); 
+
+         }
+         throw std::logic_error( "variable: fix this" ); 
       }
 
    case tm_constant:
@@ -136,7 +166,7 @@ interpreter::configuration::eval( const term& tm )
          if( sub. flav == flav_ref || sub. flav == flav_constref )
             return valorref( flav_constref, & sub. aspointer( ) -> view_tuple( ). val( index ));
          else
-            throw std::logic_error( "dontknow" );
+            throw std::logic_error( "field: dontknow" );
       }
 
 #if 0
@@ -178,7 +208,11 @@ interpreter::configuration::eval( const term& tm )
 
 void interpreter::configuration::print( std::ostream& out ) const
 {
-   out << "block " << ( blk -> first ) << ", " << index << "\n";
+   if( blk != func -> code. end( )) 
+      out << "block " << ( blk -> first ) << ", " << index << "\n";
+   else
+      out << "invalid block\n";
+
    for( const auto& v : variables )
       out << "   " << v. first << " : " << v. second << "\n";
 }

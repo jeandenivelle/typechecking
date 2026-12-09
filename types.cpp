@@ -18,16 +18,12 @@
 #include "interpreter/basictypes.h"
 #include "interpreter/configuration.h"
 
+#include <random>
 
 int main( int argc, char* arcgv[] ) 
 {
-   auto tm = data::constr_integer( 100 );
-   auto vr = interpreter::valorref( interpreter::flav_ref, & tm );
-   std::cout << vr << "\n";
-   conv2u64(vr);
-   std::cout << vr << "\n";
-   std::cout << vr. view_u64( ) << "\n";
-   return 0;
+   auto prim = interpreter::primitive( interpreter::prim_add );
+   std::cout << prim << "\n";
 
    auto tr = data::constr_tuple( { data::tree( data::dat_unit ),
                             data::tree( data::dat_bool, true ),
