@@ -5,7 +5,7 @@
 #include <vector>
 #include <iostream>
 
-#include "basictypes.h"
+#include "valorref.h"
 
 namespace interpreter
 {
@@ -13,7 +13,7 @@ namespace interpreter
    struct primitive
    {
       using pntr = 
-      valorref (*) ( std::vector< const  >, size_t );
+      valorref (*) ( std::vector< valorref >, size_t );
 
       const pntr impl;
       size_t index;

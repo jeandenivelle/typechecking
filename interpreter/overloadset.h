@@ -1,7 +1,9 @@
 
 #include <vector>
 
-#include "basictypes.h"
+#include "valorref.h"
+#include "property.h"
+
 
 namespace interpreter
 {

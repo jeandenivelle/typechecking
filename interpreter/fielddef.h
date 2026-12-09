@@ -2,7 +2,8 @@
 #ifndef INTERPRETER_FIELDDEF_
 #define INTERPRETER_FIELDDEF_
 
-#include "basictypes.h"
+#include "valorref.h"
+#include "property.h"
 
 namespace interpreter
 {
@@ -18,22 +19,11 @@ namespace interpreter
    struct fielddef
    {
       fieldcategory cat;  
-      size_t index; 
       property precond; 
-         // postcondition is taken from the automaton. 
-         // This is the essence of the approach.
-         // In the interpreter, types are always recomputed anyway.
+      size_t index; 
  
-      fielddef( fieldcategory cat, size_t index, 
-                const property& precond )
-         : cat( cat ), index( index ), 
-           precond( precond ) 
-      { }
-  
-      fielddef( fieldcategory cat, size_t index,
-                const identifier& maintype, const identifier& subtype )
-         : cat( cat ), index( index ),
-           precond( maintype, subtype )
+      fielddef( fieldcategory cat, const property& precond, size_t index )
+         : cat( cat ), precond( precond ), index( index ) 
       { }
   
       void print( std::ostream& out ) const;

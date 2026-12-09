@@ -67,6 +67,21 @@ void interpreter::instruction::print( std::ostream& out ) const
 }
 
 
+const char* interpreter::getcstring( direction dir )
+{
+   switch( dir )
+   {
+   case dir_in:
+      return "in";
+   case dir_both:
+      return "both";
+   case dir_out:
+      return "out";
+   default:
+      return "???";
+   }
+}
+
 void interpreter::block::print( std::ostream& out ) const
 {
    out << "Block:\n";
@@ -74,25 +89,25 @@ void interpreter::block::print( std::ostream& out ) const
       out << "   " << i << " :   " << instr. at(i) << "\n";
 }
 
-void
-interpreter::declaration::print( std::ostream& out ) const
+
+void interpreter::parameter::print( std::ostream& out ) const
 {
-   out << flav << " : " << precond;
+   out << dir << " : " << precond;
 }
 
 
 void interpreter::signature::print( std::ostream& out ) const
 {
    out << "(";
-   for( auto p = argtypes. begin( ); p != argtypes. end( ); ++ p )
+   for( auto p = pars. begin( ); p != pars. end( ); ++ p )
    {
-      if( p != argtypes. begin( ))
+      if( p != pars. begin( ))
          out << ", ";
       else
          out << " ";
       out << *p;
    }
-   out << " ) -> " << restype;
+   out << " ) -> " << resflav << " : " << resprop; 
 }
 
 #if 0

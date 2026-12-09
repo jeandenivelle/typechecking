@@ -1,6 +1,6 @@
 
-#ifndef INTERPRETER_BASICTYPES_
-#define INTERPRETER_BASICTYPES_
+#ifndef INTERPRETER_VALORREF_
+#define INTERPRETER_VALORREF_
 
 #include <optional>
 #include <string>
@@ -16,7 +16,10 @@ namespace interpreter
    const char* getcstring( flavour );
 
    inline std::ostream& operator << ( std::ostream& out, flavour flav )
-      { out << getcstring( flav ); return out; }
+   { 
+      out << getcstring( flav ); 
+      return out; 
+   }
 
 
    struct valorref
@@ -71,16 +74,6 @@ namespace interpreter
          { return aspointer( ) -> view_double( ). val( ); }
  
       void print( std::ostream& out ) const;
-   };
-
-
-   struct property
-   {
-      identifier automaton;
-      identifier label;
-
-      void print( std::ostream& out ) const
-         { out << "automaton " << automaton << " requires label " << label; } 
    };
 
 }

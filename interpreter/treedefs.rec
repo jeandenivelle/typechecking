@@ -40,7 +40,7 @@
 
 %h_incl {
    #include "tvm/includes.h"
-   #include "basictypes.h"
+   #include "valorref.h"
    #include "term.h"
 }
 

@@ -75,7 +75,8 @@
       { return expr( flt_u64, stepfunc< uint64_t, bool > ( true )); }
    inline expr any_integer( )
       { return expr( flt_integer, stepfunc< bigint, bool > ( true )); }
-
+   inline expr any_double( )
+      { return expr( type_double ); } 
 
    expr chars( const std::vector< std::pair< char, bool >> & steps );
 

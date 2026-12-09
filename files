@@ -45,7 +45,7 @@
 %dir Source/interpreter
 %sources
    selector.cpp
-   basictypes.cpp
+   valorref.cpp
    instruction.cpp
    term.cpp
    program.cpp

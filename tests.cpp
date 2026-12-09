@@ -394,27 +394,27 @@ void tests::add_fol( regexp::defmap& defs, interpreter::program& prog )
 
    // Term:
 
-   prog. insert( identifier( ) + "sel", fielddef( fld_scalar, 0, fol, fol + "term" ));
-   prog. insert( identifier( ) + "index", fielddef( fld_scalar, 1, fol, fol + "term" + "debruijn" ));
-   prog. insert( identifier( ) + "func", fielddef( fld_scalar, 1, fol, fol + "term" + "appl" ));
-   prog. insert( identifier( ) + "sub", fielddef( fld_repeated, 2, fol, fol + "term" + "appl" ));
+   prog. insert( identifier( ) + "sel", fielddef( fld_scalar, { fol, fol + "term" }, 0 ));
+   prog. insert( identifier( ) + "index", fielddef( fld_scalar, { fol, fol + "term" + "debruijn" }, 1 ));
+   prog. insert( identifier( ) + "func", fielddef( fld_scalar, { fol, fol + "term" + "appl" }, 1 ));
+   prog. insert( identifier( ) + "sub", fielddef( fld_repeated, { fol, fol + "term" + "appl" }, 2 ));
 
    // Form:
 
-   prog. insert( identifier( ) + "sel", fielddef( fld_scalar, 0, fol, fol + "form" ));
+   prog. insert( identifier( ) + "sel", fielddef( fld_scalar, { fol, fol + "form" }, 0 ));
 
-   prog. insert( identifier( ) + "pred", fielddef( fld_scalar, 1, fol, fol + "term" + "atom" ));
-   prog. insert( identifier( ) + "sub", fielddef( fld_repeated, 2, fol, fol + "term" + "atom" ));
+   prog. insert( identifier( ) + "pred", fielddef( fld_scalar, { fol, fol + "term" + "atom" }, 1 ));
+   prog. insert( identifier( ) + "sub", fielddef( fld_repeated, { fol, fol + "term" + "atom" }, 2 ));
 
-   prog. insert( identifier( ) + "sub1", fielddef( fld_scalar, 1, fol, fol + "equality" ));
-   prog. insert( identifier( ) + "sub2", fielddef( fld_scalar, 2, fol, fol + "equality" ));
+   prog. insert( identifier( ) + "sub1", fielddef( fld_scalar, { fol, fol + "equality" }, 1 ));
+   prog. insert( identifier( ) + "sub2", fielddef( fld_scalar, { fol, fol + "equality" }, 2 ));
 
-   prog. insert( identifier( ) + "sub", fielddef( fld_scalar, 1, fol, fol + "unary" ));
+   prog. insert( identifier( ) + "sub", fielddef( fld_scalar, { fol, fol + "unary" }, 1 ));
 
-   prog. insert( identifier( ) + "sub1", fielddef( fld_scalar, 1, fol, fol + "binary" ));
-   prog. insert( identifier( ) + "sub2", fielddef( fld_scalar, 2, fol, fol + "binary" ));
+   prog. insert( identifier( ) + "sub1", fielddef( fld_scalar, { fol, fol + "binary" }, 1 ));
+   prog. insert( identifier( ) + "sub2", fielddef( fld_scalar, { fol, fol + "binary" }, 2 ));
 
-   prog. insert( identifier( ) + "sub", fielddef( fld_repeated, 2, fol, fol + "term" + "nary" ));
+   prog. insert( identifier( ) + "sub", fielddef( fld_repeated, { fol, fol + "term" + "nary" }, 2 ));
 }
 
 
@@ -443,11 +443,19 @@ void tests::add_types( regexp::defmap& defs, interpreter::program& prog )
 
    auto standard = identifier( ) + "std";
    defs. insert( { standard + "char", any_char( ) } ); 
+   defs. insert( { standard + "selector", any_selector( ) } ); 
    defs. insert( { standard + "u64", any_u64( ) } );
    defs. insert( { standard + "integer", any_integer( ) } );
    defs. insert( { standard + "double", any_double( ) } );
 
    prog. insert( identifier( ) + "add", 
+      interpreter::signature( 
+        { { interpreter::dir_in, { standard, standard + "u64" }},
+          { interpreter::dir_in, { standard, standard + "u64" }}
+        }, 
+        interpreter::flav_val, { standard, standard + "u64" } ),
+      interpreter::prim_add );
+
 }
 
 
@@ -504,7 +512,7 @@ void tests::add_subst( interpreter::program& prog )
    using namespace interpreter;
 
    auto folid = identifier( ) + "fol";
-   auto standid = identifier( ) + "std";
+   auto standard = identifier( ) + "std";
 
    interpreter::usercode lift( { "fm", "depth", "dist" } );
 
@@ -542,10 +550,10 @@ void tests::add_subst( interpreter::program& prog )
    std::cout << lift << "\n";
 
    auto sig = interpreter::signature( 
-      { { flav_val, { folid + "form", folid + "form" }},
-        { flav_val, { standid + "u64", standid + "u64" }}, 
-        { flav_val, { standid + "u64", standid + "u64" }} },
-        { flav_val, { folid + "form", folid + "form" }} );
+      { { dir_in, { folid + "form", folid + "form" }},
+        { dir_in, { standard + "u64", standard + "u64" }}, 
+        { dir_in, { standard + "u64", standard + "u64" }} },
+        flav_val, { folid + "form", folid + "form" } );
 
    prog. insert( identifier( ) + "lift", std::move( sig ), std::move( lift ));
  
