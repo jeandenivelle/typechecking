@@ -17,7 +17,7 @@ namespace interpreter
    struct configuration
    {
       const program* prog;                  // Not owning! 
-      const usercode* func;    
+      const program::function_iterator func;    
       usercode::block_iterator blk;  
       size_t index; 
 
@@ -27,10 +27,10 @@ namespace interpreter
 
       bool tracing;
 
-      configuration( const program* prog, const usercode* func )
+      configuration( const program* prog, program::function_iterator func )
          : prog( prog ), 
            func( func ),
-           blk( func -> code. find(0)), 
+           blk( func -> second. get< usercode > ( ). code. find(0)),
            index(0), tracing( false ) 
       { }  
 
@@ -44,11 +44,8 @@ namespace interpreter
       void print( std::ostream& out ) const;
    }; 
 
-   valorref call( const program* prog, const usercode* func,
+   valorref call( const program* prog, program::function_iterator func, 
                   std::vector< valorref > actual );
-
-   valorref call( const program* prog, const primitive* prim,
-                  const std::vector< valorref > actual );
 
 
 }

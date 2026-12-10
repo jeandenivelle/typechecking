@@ -20,6 +20,7 @@ namespace interpreter
          : parnames( std::move( parnames ))
       { }
 
+      usercode( ) = delete;
       usercode( usercode&& ) noexcept = default;
       usercode& operator = ( usercode&& ) noexcept = default;
 

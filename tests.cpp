@@ -442,6 +442,7 @@ void tests::add_types( regexp::defmap& defs, interpreter::program& prog )
    using namespace regexp;
 
    auto standard = identifier( ) + "std";
+   defs. insert( { standard + "bool", any_bool( ) } );
    defs. insert( { standard + "char", any_char( ) } ); 
    defs. insert( { standard + "selector", any_selector( ) } ); 
    defs. insert( { standard + "u64", any_u64( ) } );
@@ -449,12 +450,13 @@ void tests::add_types( regexp::defmap& defs, interpreter::program& prog )
    defs. insert( { standard + "double", any_double( ) } );
 
    prog. insert( identifier( ) + "add", 
-      interpreter::signature( 
-        { { interpreter::dir_in, { standard, standard + "u64" }},
-          { interpreter::dir_in, { standard, standard + "u64" }}
-        }, 
-        interpreter::flav_val, { standard, standard + "u64" } ),
-      interpreter::prim_add );
+      interpreter::function( 
+         { { standard, standard + "u64" },
+           { standard, standard + "u64" }
+         }, 
+         interpreter::flav_val, { standard, standard + "u64" },
+         interpreter::prim_add )
+   );
 
 }
 
@@ -543,19 +545,27 @@ void tests::add_subst( interpreter::program& prog )
    {
       block quantloop;
       quantloop. append( instruction( ins_nop ));
-      
+      quantloop. append( instruction( ins_init,
+                        term( tm_apply, 
+                           { term( tm_variable, std::string( "i" )),
+                             term( tm_apply, { term( tm_variable, std::string( "fm" )) },
+                                   identifier( ) + "size" ) },
+                             identifier( ) + "lt" ),
+                        "b" ));
+
       lift. code. emplace( 3u, std::move( quantloop ));
    }
 
    std::cout << lift << "\n";
 
-   auto sig = interpreter::signature( 
-      { { dir_in, { folid + "form", folid + "form" }},
-        { dir_in, { standard + "u64", standard + "u64" }}, 
-        { dir_in, { standard + "u64", standard + "u64" }} },
-        flav_val, { folid + "form", folid + "form" } );
-
-   prog. insert( identifier( ) + "lift", std::move( sig ), std::move( lift ));
+   prog. insert( identifier( ) + "lift", 
+      interpreter::function( 
+         { { folid + "form", folid + "form" },
+           { standard + "u64", standard + "u64" },
+           { standard + "u64", standard + "u64" } },
+         flav_val, { folid + "form", folid + "form" }, 
+         std::move( lift ))
+   );
  
 }
 

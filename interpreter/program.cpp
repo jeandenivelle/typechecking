@@ -20,6 +20,23 @@ void interpreter::term::print( std::ostream& out ) const
          out << "( " << f. tm( ) << " ). " << f. name( );
          return;
       }
+
+   case tm_apply:
+      {
+         auto ap = view_apply( );
+         out << ap. name( ) << "(";
+         for( size_t i = 0; i != ap. size( ); ++ i )
+         {
+            if( i != 0 )
+               out << ", ";
+            else
+               out << " ";
+            out << ap. arg(i);
+         }
+         out << " )";
+         return;
+      }
+
    }
 
    std::cout << sel( ) << "\n";
@@ -90,13 +107,16 @@ void interpreter::block::print( std::ostream& out ) const
 }
 
 
+#if 0
+// Maybe it will be used in the future:
+
 void interpreter::parameter::print( std::ostream& out ) const
 {
    out << dir << " : " << precond;
 }
+#endif
 
-
-void interpreter::signature::print( std::ostream& out ) const
+void interpreter::function::print( std::ostream& out ) const
 {
    out << "(";
    for( auto p = pars. begin( ); p != pars. end( ); ++ p )
@@ -108,6 +128,8 @@ void interpreter::signature::print( std::ostream& out ) const
       out << *p;
    }
    out << " ) -> " << resflav << " : " << resprop; 
+
+   
 }
 
 #if 0
@@ -144,21 +166,6 @@ interpreter::program::resolve( valorref& arg, const identifier& fld ) const
 #endif
 
 
-void interpreter::program::insert( identifier name, fielddef fld )
-{
-   auto& vect = fields[ name ];
-   vect. push_back( std::move( fld )); 
-}
-
-
-void 
-interpreter::program::insert( identifier name, signature sig, usercode code )
-{
-   auto& vect = signatures[ name ];
-   size_t nr = vect. size( );
-   vect. push_back( std::move( sig ));
-   userfuncs[ name ]. emplace( nr, std::move( code )); 
-}
 
 void interpreter::program::print( std::ostream& out ) const
 {
@@ -167,31 +174,18 @@ void interpreter::program::print( std::ostream& out ) const
    if( fields. size( ))
    {
       out << "Fields:\n";
-      for( const auto& id : fields )
-      {
-         out << "   " << id. first << "\n";
-         for( size_t i = 0; i != id. second. size( ); ++ i ) 
-            out << "      " << i << " : " << id. second[i] << "\n"; 
-      }
+      for( const auto& fld : fields )
+         out << "   " << fld. first << " : " << fld. second << "\n";
+
       out << "\n";
    }
 
-   for( const auto& id : signatures ) 
+   out << "Functions:\n";
+   for( const auto& func: functions )
    {
-      out << "   " << id. first << "\n"; 
-      for( size_t i = 0; i != id. second. size( ); ++ i ) 
-         out << "      " << i << " : " << id. second[i] << "\n";
+      out << "   "  << func. first << "\n";
+      out << func. second;  
    }
-
-   for( const auto& id: userfuncs )
-   {
-      out << "   "  << id. first << "\n";
-      for( const auto& f : id. second )
-      {
-         out << "      " << f. first << ": ";
-         out << f. second;
-      }
-   }
- 
+   out << "\n"; 
 }
 

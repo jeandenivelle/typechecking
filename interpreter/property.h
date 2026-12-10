@@ -15,7 +15,7 @@ namespace interpreter
       identifier label;
 
       void print( std::ostream& out ) const
-         { out << "automaton " << automaton << " requires label " << label; }
+         { out << "label " << label << " of automaton " << automaton; }
    };
 
 }

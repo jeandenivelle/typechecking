@@ -178,8 +178,8 @@ int main( int argc, char* arcgv[] )
    vals. emplace_back( interpreter::flav_val, data::constr_u64(2));
    vals. emplace_back( interpreter::flav_val, data::constr_u64(3));
 
-   call( &prog, &prog. userfuncs. at( identifier( ) + "lift" ). at(0), 
-           std::move( vals ));
+   call( &prog, prog. functions. find( identifier( ) + "lift" ), 
+         std::move( vals ));
 
    return 0;
 

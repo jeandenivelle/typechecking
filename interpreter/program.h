@@ -3,6 +3,7 @@
 #define INTERPRETER_PROGRAM_
 
 #include <vector>
+#include <variant>
 #include <map>
 
 #include "identifier.h" 
@@ -24,6 +25,8 @@ namespace interpreter
       return out;
    }
 
+#if 0
+   // Needed for procedures, but not for function.
 
    struct parameter
    {
@@ -32,24 +35,43 @@ namespace interpreter
 
       void print( std::ostream& out ) const;
    };
+#endif
 
-
-   struct signature
+   struct function
    {
-      std::vector< parameter > pars;
-
+      std::vector< property > pars;
       flavour resflav;
       property resprop;
 
       // The result does not play a role in the
       // interpreter, but it may be needed for static type checking or
       // compiling.
- 
-      signature( std::vector< parameter > pars,
-                 flavour resflav, property resprop )
+
+      std::variant< primitive, usercode > impl;
+
+      template< typename T > bool has( ) const
+         { return std::holds_alternative<T> ( impl ); }
+
+      template< typename T > const T& get( ) const
+         { return std::get<T> ( impl ); } 
+      
+      function( std::vector< property > pars,
+                flavour resflav, property resprop,
+                usercode code )
          : pars( std::move( pars )),
            resflav( resflav ),
-           resprop( std::move( resprop ))
+           resprop( std::move( resprop )),
+           impl( std::move( code ))
+      { } 
+      
+ 
+      function( std::vector< property > pars,
+                flavour resflav, property resprop,
+                primitive prim )
+         : pars( std::move( pars )),
+           resflav( resflav ),
+           resprop( std::move( resprop )),
+           impl( std::move( prim ))
       { }
 
       void print( std::ostream& out ) const; 
@@ -60,22 +82,23 @@ namespace interpreter
    {
       identifier::map< atm::evaluator > automata;
 
-      identifier::map< std::vector< fielddef >> fields;
+      std::multimap< identifier, fielddef > fields;
+      using field_iterator =
+         std::multimap< identifier, fielddef > :: const_iterator;
 
-      identifier::map< std::vector< signature >> signatures;
-
-      identifier::map< 
-            std::unordered_map< size_t, usercode >> userfuncs; 
-      identifier::map< 
-            std::unordered_map< size_t, primitive >> primfuncs;
+      std::multimap< identifier, function > functions;
+      using function_iterator = 
+         std::multimap< identifier, function > :: const_iterator;
 
       program( ) noexcept = default;
       program( const program& ) = default;
       program& operator = ( const program& ) = default;
 
-      void insert( identifier name, fielddef fld );
-      void insert( identifier name, signature sig, primitive prim );
-      void insert( identifier name, signature sig, usercode code );
+      void insert( identifier name, fielddef fld )
+         { fields. emplace( name, std::move( fld )); }
+ 
+      void insert( identifier name, function func ) 
+         { functions. emplace( name, std::move( func )); } 
 
       void print( std::ostream& out ) const; 
    };

@@ -18,9 +18,14 @@ namespace interpreter
       const pntr impl;
       size_t index;
 
+
       primitive( const pntr impl, size_t index = 0 )
          : impl( impl ), index( index )
       { }
+
+      primitive( ) = delete;
+      primitive( primitive&& ) noexcept = default;
+      primitive& operator = ( primitive&& ) noexcept = default;
 
       valorref apply( std::vector< valorref > args, size_t ind ) const
          { return impl( std::move( args ), ind ); }

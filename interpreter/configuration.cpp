@@ -4,14 +4,22 @@
 #include "cacher.h"
 
 interpreter::valorref 
-interpreter::call( const program* prog, const usercode* func,
+interpreter::call( const program* prog, 
+                   program::function_iterator func, 
                    std::vector< valorref > actual )
 {
-   if( func -> parnames. size( ) != actual. size( ))
+   if( func -> second. pars. size( ) != actual. size( ))
       throw std::logic_error( "number of arguments is wrong" );
 
    auto conf = configuration( prog, func );
 
+   if( func -> second. has< usercode > ( ))
+   {
+
+      std::cout << "can be called\n";
+
+   }
+#if 0
    for( size_t i = 0; i != func -> parnames. size( ); ++ i )
    {
       conf. variables. emplace( func -> parnames. at(i), 
@@ -68,7 +76,6 @@ restart:
             }
             throw std::logic_error( "we need to jump to the default" );
          }
-
       }
 
    case ins_init:
@@ -93,7 +100,7 @@ restart:
    }
    std::cout << conf << "\n";
    std::cout << "exec:  " << ins << "\n\n";
-
+#endif
    throw std::logic_error( "unknown instruction" );
 }
 
@@ -136,32 +143,27 @@ interpreter::configuration::eval( const term& tm )
          valorref sub = eval( fld. tm( )); 
          std::cout << sub << "\n";
 
-         auto flds = prog -> fields. find( fld. name( ));
-         if( flds == prog -> fields. end( ))
-            throw std::runtime_error( "field not found" );
-
-         std::set< size_t > candidates;
+         std::vector< program::field_iterator > candidates;
          cacher ch( prog );
 
-         for( size_t i = 0; i != flds -> second. size( ); ++ i )
-         {
-            if( ch. has( sub. aspointer( ), flds -> second[i]. precond ))
-               candidates. insert(i); 
+         auto f = prog -> fields. lower_bound( fld. name( )); 
+         while( f != prog -> fields. end( ) && f -> first == fld. name( ))
+         { 
+            if( ch. has( sub. aspointer( ), f -> second. precond ))
+               candidates. push_back(f); 
          }
 
-         for( size_t i : candidates )
-         {
-            std::cout << "   " << i << "\n";
-         }
+         for( auto f : candidates )
+            std::cout << "   " << ( f -> second ) << "\n";
 
          if( candidates. size( ) == 0 )
             throw std::logic_error( "no field found" );
          if( candidates. size( ) > 1 )
-            throw std::logic_error( "field ambiguous" );
+            throw std::logic_error( "field is ambiguous" );
 
          std::cout << ch << "\n";
 
-	 auto index = flds -> second[ *candidates. begin( ) ]. index; 
+	 auto index = candidates. front( ) -> second. index; 
 
          if( sub. flav == flav_ref || sub. flav == flav_constref )
             return valorref( flav_constref, & sub. aspointer( ) -> view_tuple( ). val( index ));
@@ -169,6 +171,18 @@ interpreter::configuration::eval( const term& tm )
             throw std::logic_error( "field: dontknow" );
       }
 
+   case tm_apply:
+      {
+         auto ap = tm. view_apply( );
+         std::cout << ap. name( ) << "\n";
+         std::vector< valorref > sub;
+         for( size_t i = 0; i != ap. size( ); ++ i )
+            sub. push_back( eval( ap. arg(i)) ); 
+
+         std::set< size_t > candidates;
+         cacher ch( prog );
+
+          
 #if 0
       // All very nice, but it must be rewritten:
    case tm_eq64:
@@ -199,6 +213,7 @@ interpreter::configuration::eval( const term& tm )
          }
       }
 #endif
+      }
    }
 
    std::cout << "do not know how to evaluate: " << tm << "\n\n";
@@ -208,7 +223,7 @@ interpreter::configuration::eval( const term& tm )
 
 void interpreter::configuration::print( std::ostream& out ) const
 {
-   if( blk != func -> code. end( )) 
+   if( blk != func -> second. get< usercode > ( ). code. end( )) 
       out << "block " << ( blk -> first ) << ", " << index << "\n";
    else
       out << "invalid block\n";
