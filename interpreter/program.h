@@ -12,6 +12,7 @@
 #include "usercode.h"
 #include "atm/evaluator.h"
 
+
 namespace interpreter
 {
 
@@ -26,7 +27,7 @@ namespace interpreter
    }
 
 #if 0
-   // Needed for procedures, but not for function.
+   // Needed for procedures, but not for functions.
 
    struct parameter
    {
@@ -39,7 +40,7 @@ namespace interpreter
 
    struct function
    {
-      std::vector< property > pars;
+      std::vector< property > precond;
       flavour resflav;
       property resprop;
 
@@ -55,20 +56,20 @@ namespace interpreter
       template< typename T > const T& get( ) const
          { return std::get<T> ( impl ); } 
       
-      function( std::vector< property > pars,
+      function( std::vector< property > precond,
                 flavour resflav, property resprop,
                 usercode code )
-         : pars( std::move( pars )),
+         : precond( std::move( precond )),
            resflav( resflav ),
            resprop( std::move( resprop )),
            impl( std::move( code ))
       { } 
       
  
-      function( std::vector< property > pars,
+      function( std::vector< property > precond,
                 flavour resflav, property resprop,
                 primitive prim )
-         : pars( std::move( pars )),
+         : precond( std::move( precond )),
            resflav( resflav ),
            resprop( std::move( resprop )),
            impl( std::move( prim ))

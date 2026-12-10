@@ -123,10 +123,9 @@ int interpreter::compare( std::vector< valorref > args )
 
 
 interpreter::valorref
-interpreter::prim_add( std::vector< valorref > args, size_t )
+interpreter::prim_add( std::vector< valorref > args, size_t dontcare )
 {
-
-
+   std::cout << "adding\n";
 }
 
 
@@ -139,7 +138,7 @@ interpreter::prim_size( std::vector< valorref > args, size_t ind )
    if( p -> sel( ) != data::dat_tuple )
       throw std::logic_error( "size: object not tuple" );
    p = &p -> view_tuple( ). val( ind );
-   if( p -> sel( ) != data::dat_array)
+   if( p -> sel( ) != data::dat_array )
       throw std::logic_error( "still cannot take size" );
    return valorref( flav_val, data::constr_u64( p -> view_array( ). size( ))); 
 }
@@ -147,7 +146,7 @@ interpreter::prim_size( std::vector< valorref > args, size_t ind )
 
 void interpreter::primitive::print( std::ostream& out ) const
 {
-   out << "(primitive)";
+   out << "primitive #" << index;
 }
 
 

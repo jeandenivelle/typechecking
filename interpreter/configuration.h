@@ -21,17 +21,20 @@ namespace interpreter
       usercode::block_iterator blk;  
       size_t index; 
 
-      std::unordered_map< std::string, valorref > variables;
+      std::vector< valorref > varstack;
       std::vector< data::tree > temporaries;
          // Should be cleared after every expression, same way as in C++.
 
       bool tracing;
 
-      configuration( const program* prog, program::function_iterator func )
+      configuration( const program* prog, program::function_iterator func,
+                     std::vector< valorref > inputs )
          : prog( prog ), 
            func( func ),
-           blk( func -> second. get< usercode > ( ). code. find(0)),
-           index(0), tracing( false ) 
+           blk( func -> second. get< usercode > ( ). blocks. find(0)),
+           index(0), 
+           varstack( std::move( inputs )), 
+           tracing( false ) 
       { }  
 
       const instruction& getinstruction( ) const

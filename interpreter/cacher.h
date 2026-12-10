@@ -1,4 +1,7 @@
 
+#ifndef INTERPRETER_CACHER_
+#define INTERPRETER_CACHER_
+
 #include <unordered_map>
 #include <iostream>
 
@@ -51,4 +54,5 @@ namespace interpreter
 
 }
 
+#endif
 

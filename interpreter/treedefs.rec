@@ -10,7 +10,7 @@
 
 %define term       ( tm_variable )
 
-%option variable   { tm_variable } => # var : std::string
+%option variable   { tm_variable } => # index : size_t
 %option constant   { tm_constant } => # val : data::tree
 %option fieldof    { tm_fieldof } => tm : term, # name : identifier
 %option apply      { tm_apply } => [ arg : term ], # name : identifier
@@ -31,7 +31,7 @@
 %option branch        { ins_branch } =>
    pivot : term, dflt: size_t, [ choice : data::tree, target : size_t ] 
 
-%option init          { ins_init } => tm : term, # var : std::string
+%option push          { ins_push } => tm : term
 %option assign        { ins_assign } => tm : term, # var : std::string
 %option goto          { ins_goto } => target : size_t
 %option procedure     { ins_procedure } => [ arg : term ], # name : identifier

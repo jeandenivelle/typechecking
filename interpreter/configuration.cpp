@@ -6,52 +6,41 @@
 interpreter::valorref 
 interpreter::call( const program* prog, 
                    program::function_iterator func, 
-                   std::vector< valorref > actual )
+                   std::vector< valorref > inputs )
 {
-   if( func -> second. pars. size( ) != actual. size( ))
-      throw std::logic_error( "number of arguments is wrong" );
-
-   auto conf = configuration( prog, func );
+   if( func -> second. precond. size( ) != inputs. size( ))
+      throw std::logic_error( "number of arguments does not fit" );
 
    if( func -> second. has< usercode > ( ))
    {
+      const auto& thecode = func -> second. get< usercode > ( ); 
+      auto conf = configuration( prog, func, std::move( inputs ) );
+   restart: 
+      conf. temporaries. clear( );
 
-      std::cout << "can be called\n";
+      if( conf. blk == thecode. blocks. end( ))
+      {
+         std::cout << "undefined block\n";
+         std::cout << conf << "\n";
+         throw std::logic_error( "stopping" );
+      }
 
-   }
-#if 0
-   for( size_t i = 0; i != func -> parnames. size( ); ++ i )
-   {
-      conf. variables. emplace( func -> parnames. at(i), 
-                                std::move( actual. at(i) ));
-   }
+      if( conf. index >= conf. blk -> second. size( ))
+      {
+         std::cout << "fell over the border\n";
+         std::cout << conf << "\n";
+         throw std::logic_error( "stopping" );
+      }
 
-restart:
-   conf. temporaries. clear( );
+      instruction ins = conf. getinstruction( );
 
-   if( conf. blk == func -> code. end( ))
-   {
-      std::cout << "undefined block\n";
-      std::cout << conf << "\n";
-      throw std::logic_error( "stopping" );
-   }
+      switch( ins. sel( ))
+      {
+      case ins_nop:
+         ++ conf. index;
+         goto restart;
 
-   if( conf. index >= conf. blk -> second. size( ))
-   {
-      std::cout << "fell over the border\n";
-      std::cout << conf << "\n";
-      throw std::logic_error( "stopping" );
-   }
-
-   instruction ins = conf. getinstruction( );
-
-   switch( ins. sel( ))
-   {
-   case ins_nop:
-      ++ conf. index;
-      goto restart;
-
-  case ins_branch:
+      case ins_branch:
       {
          auto br = ins. view_branch( );
          auto pivot = conf. eval( br. pivot( ));
@@ -69,7 +58,7 @@ restart:
             {
                if( br. choice(i). view_selector( ). val( ) == pivot. view_sel( ))
                {
-                  conf. blk = func -> code. find( br. target(i));
+                  conf. blk = thecode. blocks. find( br. target(i));
                   conf. index = 0;
                   goto restart;
                }
@@ -78,13 +67,13 @@ restart:
          }
       }
 
-   case ins_init:
+   case ins_push:
       {
-         auto init = ins. view_init( );
-         auto val = conf. eval( init. tm( ));
-         std::cout << "initval = " << val << "\n";
+         auto push = ins. view_push( );
+         auto val = conf. eval( push. tm( ));
+         std::cout << "pushing = " << val << "\n";
 
-         conf. variables. emplace( init. var( ), 
+         conf. varstack. emplace_back( 
                                    valorref( flav_val, *val. aspointer( )));
          ++ conf. index;
          goto restart;
@@ -93,15 +82,45 @@ restart:
    case ins_goto:
       {
          auto go = ins. view_goto( );
-         conf. blk = func -> code. find( go. target( ));
+         conf. blk = thecode. blocks. find( go. target( ));
          conf. index = 0;
          goto restart;
       }
    }
+
    std::cout << conf << "\n";
    std::cout << "exec:  " << ins << "\n\n";
-#endif
-   throw std::logic_error( "unknown instruction" );
+
+      throw std::logic_error( "unknown instruction" );
+   }
+
+   if( func -> second. has< primitive > ( ))
+   {
+      std::cout << "deal with the primitive case\n";
+      return func -> second. get< primitive > ( ). apply( std::move( inputs ));
+   }
+
+}
+
+
+namespace
+{
+   using namespace interpreter;
+
+   bool fits( cacher& ch, 
+              const std::vector< valorref > & args,
+              const std::vector< property > & precond )
+   {
+      if( args. size( ) != precond. size( ))
+         return false;
+
+      for( size_t i = 0; i != args. size( ); ++ i ) 
+      {
+         if( !ch. has( args[i]. aspointer( ), precond[i] ))
+            return false;
+      }
+      return true;
+   }
 }
 
 
@@ -114,18 +133,19 @@ interpreter::configuration::eval( const term& tm )
    {
    case tm_variable:
       {
-         auto p = variables. find( tm. view_variable( ). var( ));
-         if( p == variables. end( ))
+         size_t ind = tm. view_variable( ). index( );
+         if( ind >= varstack. size( ))
          {
-            std::cout << "variable: " << tm. view_variable( ). var( ) << "\n";
-            throw std::logic_error( "did not find variable" );
+            std::cout << "index = " << index << "\n";
+            throw std::logic_error( "index out of range" );
          }
 
-         std::cout << ( p -> second ) << "\n"; 
-         switch( p -> second. flav )
+         ind = varstack. size( ) - ind - 1;
+
+         switch( varstack[ ind ]. flav )
          {
          case flav_val:
-            return valorref( flav_ref, p -> second. aspointer( )); 
+            return valorref( flav_ref, varstack[ ind ]. aspointer( )); 
 
          }
          throw std::logic_error( "variable: fix this" ); 
@@ -146,11 +166,12 @@ interpreter::configuration::eval( const term& tm )
          std::vector< program::field_iterator > candidates;
          cacher ch( prog );
 
-         auto f = prog -> fields. lower_bound( fld. name( )); 
-         while( f != prog -> fields. end( ) && f -> first == fld. name( ))
+         auto it = prog -> fields. lower_bound( fld. name( )); 
+         while( it != prog -> fields. end( ) && it -> first == fld. name( ))
          { 
-            if( ch. has( sub. aspointer( ), f -> second. precond ))
-               candidates. push_back(f); 
+            if( ch. has( sub. aspointer( ), it -> second. precond ))
+               candidates. push_back( it ); 
+            ++ it;
          }
 
          for( auto f : candidates )
@@ -179,40 +200,32 @@ interpreter::configuration::eval( const term& tm )
          for( size_t i = 0; i != ap. size( ); ++ i )
             sub. push_back( eval( ap. arg(i)) ); 
 
-         std::set< size_t > candidates;
+         for( const auto& s : sub )
+            std::cout << "sub = " << s << "\n";
+
+         std::vector< program::function_iterator > candidates;
          cacher ch( prog );
 
-          
-#if 0
-      // All very nice, but it must be rewritten:
-   case tm_eq64:
-   case tm_ne64:
-   case tm_lt64:
-   case tm_gt64:
-   case tm_le64:
-   case tm_ge64:
-      {
-         auto cmp = tm. view_cmp_u64( );
-         valorref sub1 = eval( cmp. tm1( ));
-         valorref sub2 = eval( cmp. tm2( ));
-         auto c = sub1. get_u64( ) <=> sub2. get_u64( );
-         switch( tm. sel( ))
+         auto it = prog -> functions. lower_bound( ap. name( ));
+         while( it != prog -> functions. end( ) && it -> first == ap. name( ))
          {
-         case tm_eq64:
-            return valorref( flav_val, data::constr_bool( is_eq(c)) );
-         case tm_ne64:
-            return valorref( flav_val, data::constr_bool( is_neq(c)) );
-         case tm_lt64:
-            return valorref( flav_val, data::constr_bool( is_lt(c)) );
-         case tm_gt64:
-            return valorref( flav_val, data::constr_bool( is_gt(c)) );
-         case tm_le64:
-            return valorref( flav_val, data::constr_bool( is_lteq(c)) );
-         case tm_ge64:
-            return valorref( flav_val, data::constr_bool( is_gteq(c)) );
+            if( fits( ch, sub, it -> second. precond )) 
+               candidates. push_back( it );
+            ++ it;
          }
-      }
-#endif
+
+         std::cout << "candidates for apply " << ap. name( ) << ":\n";
+         for( auto f : candidates )
+            std::cout << "   " << ( f -> second ) << "\n";
+
+         if( candidates. size( ) == 0 )
+            throw std::runtime_error( "no candidate found" );
+
+         if( candidates. size( ) > 1 )
+            throw std::runtime_error( "more than one candidate" );
+
+         return call( prog, *candidates. begin( ), std::move( sub )); 
+
       }
    }
 
@@ -223,12 +236,12 @@ interpreter::configuration::eval( const term& tm )
 
 void interpreter::configuration::print( std::ostream& out ) const
 {
-   if( blk != func -> second. get< usercode > ( ). code. end( )) 
+   if( blk != func -> second. get< usercode > ( ). blocks. end( )) 
       out << "block " << ( blk -> first ) << ", " << index << "\n";
    else
       out << "invalid block\n";
 
-   for( const auto& v : variables )
-      out << "   " << v. first << " : " << v. second << "\n";
+   for( const auto& v : varstack )
+      out << "   " << v << "\n";
 }
 

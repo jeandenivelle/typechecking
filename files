@@ -50,7 +50,6 @@
    term.cpp
    program.cpp
    fielddef.cpp
-   usercode.cpp
    primitive.cpp
    configuration.cpp
    overloadset.cpp

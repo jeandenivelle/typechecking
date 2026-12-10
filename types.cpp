@@ -183,7 +183,6 @@ int main( int argc, char* arcgv[] )
 
    return 0;
 
-
 #if 0
    auto f = tests::mixing( );
    // auto f = tests::repeated( );

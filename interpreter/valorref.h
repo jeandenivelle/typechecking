@@ -55,7 +55,6 @@ namespace interpreter
       const data::tree* aspointer( ) const; 
       data::tree* aspointer( );
 
-
       data::selector sel( ) const { return aspointer( ) -> sel( ); }
 
       usel view_sel( ) const

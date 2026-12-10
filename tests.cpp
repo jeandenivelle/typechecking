@@ -458,6 +458,15 @@ void tests::add_types( regexp::defmap& defs, interpreter::program& prog )
          interpreter::prim_add )
    );
 
+   auto fol = identifier( ) + "fol";
+
+   prog. insert( identifier( ) + "size",
+      interpreter::function(
+         { { fol, fol + "form" } },
+         interpreter::flav_val, { standard, standard + "u64" },
+         interpreter::primitive( interpreter::prim_size, 1 ))
+   );
+
 }
 
 
@@ -516,44 +525,44 @@ void tests::add_subst( interpreter::program& prog )
    auto folid = identifier( ) + "fol";
    auto standard = identifier( ) + "std";
 
-   interpreter::usercode lift( { "fm", "depth", "dist" } );
+   interpreter::usercode lift;
 
    {
       block init; 
+
       auto br = instruction(
          ins_branch, 
          term( tm_fieldof,
-            term( tm_variable, std::string( "fm" )), 
+            term( tm_variable, 2 ), 
             identifier( ) + "sel" ),
             100u, 
             { { data::constr_sel( "?equals" ), 1u },
               { data::constr_sel( "?forall" ), 2u }} );
       init. append( std::move( br ));
-      lift. code. emplace( 0, std::move( init ));
+      lift. blocks. emplace( 0, std::move( init ));
    }
 
    {
       block quant;
       quant. append( instruction( ins_nop ));
-      quant. append( instruction( ins_init, 
-                        term( tm_constant, data::constr_u64(0) ), "i" ));
+      quant. append( instruction( ins_push, 
+                        term( tm_constant, data::constr_u64(0) ) ));
       quant. append( instruction( ins_goto, 3u ));
 
-      lift. code. emplace( 2, std::move( quant ));
+      lift. blocks. emplace( 2, std::move( quant ));
    }
 
    {
       block quantloop;
       quantloop. append( instruction( ins_nop ));
-      quantloop. append( instruction( ins_init,
+      quantloop. append( instruction( ins_push,
                         term( tm_apply, 
-                           { term( tm_variable, std::string( "i" )),
-                             term( tm_apply, { term( tm_variable, std::string( "fm" )) },
+                           { term( tm_variable, 0 ),
+                             term( tm_apply, { term( tm_variable, 3 ) },
                                    identifier( ) + "size" ) },
-                             identifier( ) + "lt" ),
-                        "b" ));
+                             identifier( ) + "lt" ) ));
 
-      lift. code. emplace( 3u, std::move( quantloop ));
+      lift. blocks. emplace( 3u, std::move( quantloop ));
    }
 
    std::cout << lift << "\n";

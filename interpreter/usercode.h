@@ -13,22 +13,16 @@ namespace interpreter
 
    struct usercode 
    {
-      std::vector< std::string > parnames;
-         // Names of the parameters.
-
-      usercode( std::vector< std::string > parnames ) 
-         : parnames( std::move( parnames ))
-      { }
-
-      usercode( ) = delete;
+      usercode( ) noexcept = default; 
       usercode( usercode&& ) noexcept = default;
       usercode& operator = ( usercode&& ) noexcept = default;
 
-      std::map< size_t, block > code;
+      // Start is always at block 0:
+
+      std::map< size_t, block > blocks;
       using block_iterator = std::map< size_t, block > :: const_iterator;
       using iterator = std::map< size_t, block > :: const_iterator;
-         // Start is always at #0.
- 
+
       void print( std::ostream& out ) const;
    };
 }
