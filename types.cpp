@@ -1,4 +1,6 @@
 
+#include "parsing/tokenizer.h"
+
 #include "interpreter/program.h"
 
 #include "data/constructors.h"
@@ -22,6 +24,13 @@
 
 int main( int argc, char* arcgv[] ) 
 {
+   lexing::filereader read( &std::cin, "std::cin" );
+   parsing::tokenizer tok( std::move( read ));
+
+   test( tok );
+ 
+   return 0;
+
    auto prim = interpreter::primitive( interpreter::prim_add );
    std::cout << prim << "\n";
 
