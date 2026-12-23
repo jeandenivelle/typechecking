@@ -59,11 +59,7 @@
    location.cpp
    tokenizer.cpp
    symbol.cpp
-
-%dir Source/intermediate
-%sources
-   statement.cpp
-   flatterm.cpp
+   ast.cpp
 
 %dir Util
 %sources
@@ -134,16 +130,14 @@
    instruction.h
    instruction.cpp
 
-%preproc $(Treegen)/treegen intermediate/treedefs.rec
-%dir Source/intermediate
+%preproc $(Treegen)/treegen parsing/treedefs.rec
+%dir Source/parsing
 %in 
    treedefs.rec
 %out
    selector.h
    selector.cpp
-   flatterm.h
-   flatterm.cpp
-   statement.h
-   statement.cpp
+   ast.h
+   ast.cpp
 
 

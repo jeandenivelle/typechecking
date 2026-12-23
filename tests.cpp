@@ -2,6 +2,8 @@
 #include "tests.h"
 #include "data/constructors.h"
 
+#if 0
+
 intermediate::function tests::mixing( )
 {
    using namespace intermediate;
@@ -148,6 +150,8 @@ intermediate::function tests::mixing( )
 
 }
 
+#endif
+
 
 intermediate::function tests::repeated( )
 {
@@ -200,6 +204,7 @@ intermediate::function tests::repeated( )
 
 intermediate::function tests::arrayconv( )
 {
+#if 0
    using namespace intermediate; 
 
    point p;
@@ -273,6 +278,7 @@ intermediate::function tests::arrayconv( )
 
    return function( statement( stat_block, p ++, res.begin( ), res. end( )),
                     propAllB );
+#endif
 }
 
 

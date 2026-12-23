@@ -43,8 +43,9 @@ namespace parsing
       { }
 
       std::pair< symbolval, size_t > read_indentation( );
-         // Read a (possibly zero length) sequence of spaces and tabs
-         // from inp. 
+         // Read a (possibly zero length) sequence of spaces and TABs
+         // from inp. Usual whitespace allows more characters, but
+         // we allow only whitespace that stays on the same line.
 
       std::pair< symbolval, size_t > try_flat_comment( );
          // Starts with ## and extends to end of line.

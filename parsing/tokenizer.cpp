@@ -67,7 +67,6 @@ parsing::tokenizer::build_classifier( )
 
    cls.insert( just( ':' ), sym_COLON );
    cls.insert( just( ';' ), sym_SEMICOLON );
-   cls.insert( just( '?' ), sym_QUESTION );
    cls.insert( just( ',' ), sym_COMMA );
    cls.insert( just( '.' ), sym_DOT );
 
@@ -77,15 +76,15 @@ parsing::tokenizer::build_classifier( )
    cls.insert( word( "::" ), sym_SEPARATOR );
    cls.insert( word( "@" ), sym_HAS );
   
-   cls.insert( (just( ' ' ) | just( '\t' )).plus( ), sym_WHITESPACE );
+   cls.insert( ( just( ' ' ) | just( '\t' )). plus( ), sym_WHITESPACE );
 
    // Identifiers and the likes of it:
 
-   auto idfirst = range( 'a', 'z' ) | range( 'A', 'Z' );
-   auto idnext = range( 'a', 'z' ) | range( 'A', 'Z' ) |
-		    just( '_' ) | range( '0', '9' );
+   auto varfirst = range( 'a', 'z' ) | range( 'A', 'Z' );
+   auto varnext = range( 'a', 'z' ) | range( 'A', 'Z' ) |
+	              just( '_' ) | range( '0', '9' );
 
-   cls. insert( idfirst * idnext.star( ), sym_IDENTIFIER );
+   cls. insert( varfirst * varnext.star( ), sym_VARIABLE );
 
    cls. insert( word( "prefix" ), sym_PREFIX );
   
@@ -94,7 +93,7 @@ parsing::tokenizer::build_classifier( )
    cls. insert( word( "struct" ), sym_STRUCT );
    cls. insert( word( "function" ), sym_FUNCTION );
    cls. insert( word( "constructor" ), sym_CONSTRUCTOR );
-   cls. insert( word( "adjective" ), sym_ADJECTIVE );
+   cls. insert( word( "property" ), sym_PROPERTY );
    cls. insert( word( "end" ), sym_END );
 
    cls. insert( word( "while" ), sym_WHILE );
@@ -114,7 +113,7 @@ parsing::tokenizer::build_classifier( )
    cls. insert( word( "false" ), sym_BOOLCONST );
    cls. insert( word( "trivial" ), sym_UNITCONST );
 
-   auto digits = range( '0', '9' ). plus();
+   auto digits = range( '0', '9' ). plus( );
    auto hexdigit = range( '0', '9' ) | range( 'a', 'f' ) | range( 'A', 'F' );
    auto hexdigits = hexdigit. plus( );
 
@@ -129,7 +128,6 @@ parsing::tokenizer::build_classifier( )
 
    auto optminus = just( '-' ). optional( );
   
-
    cls. insert( optminus * digits * exp, sym_DOUBLECONST );
  
    cls. insert( optminus * 
@@ -143,10 +141,10 @@ parsing::tokenizer::build_classifier( )
    cls. insert( optminus * just( '0' ) * ( just( 'x' ) | just( 'X' )) * 
                 hexdigits, sym_INTEGERCONST );
 
-      // If the integer is >= 0 and not too big, it could be an index. 
-      // We decide later when we compute the attribute. 
+      // If the integer is >= 0 and not too big, it could be an U64.
+      // We decide this later when we compute the attribute. 
 
-   cls. insert( just( '?' ) * idfirst * idnext. star( ), sym_SELECTORCONST );
+   cls. insert( just( '?' ) * varfirst * varnext. star( ), sym_SELECTORCONST );
 
    // Static string and character constants:
 
@@ -156,12 +154,12 @@ parsing::tokenizer::build_classifier( )
                  word( "\\\"" ) | word( "\\\\" ) | 
                  ( just( '\\' ) * range( '0', '3' ). optional( ) * 
                                   range( '0', '7' ). optional( ) * 
-                                  range( '0', '7' ). optional( )) | 
+                                  range( '0', '7' )) | 
                  ( word( "\\x" ) * hexdigit * hexdigit );
 
    auto onechar = range( 'a', 'z' ) | range( 'A', 'Z' ) | range( '0', '9' );
 
-   std::string allowedinstring = "`,.+-*/#$%:;=_!?|&()[]{}<>^@~ \t";
+   constexpr char allowedinstring[] = "`,.+-*/#$%:;=_!?|&()[]{}<>^@~ \t";
 
    for( char c : allowedinstring )
       onechar |= just(c);
@@ -173,9 +171,9 @@ parsing::tokenizer::build_classifier( )
 
    cls. insert( just( '"' ) *
                 ( onechar | escape | just( '\'' ) ). star( ) *
-                just( '"' ), sym_NORMALSTRINGCONST );
+                just( '"' ), sym_STRINGCONST );
 
-   // We use Python names as much as possible.
+   // We use Python names as much as possible:
 
    cls.insert( word( "+=" ), sym_IADD );
    cls.insert( word( "-=" ), sym_ISUB );
@@ -187,9 +185,10 @@ parsing::tokenizer::build_classifier( )
    cls. insert( word( "<<" ), sym_READ );
    cls. insert( word( ">>" ), sym_WRITE );
 
-   cls. insert( just( '|' ), sym_BAR );
-   cls. insert( just( '&' ), sym_AMPERSAND );
+   cls. insert( just( '|' ), sym_OR );
+   cls. insert( just( '&' ), sym_AND );
    cls. insert( just( '!' ), sym_NOT );
+   cls. insert( just( '#' ), sym_SZ );
 
    cls.insert( word( "==" ), sym_EQ );
    cls.insert( word( "!=" ), sym_NE );
@@ -209,8 +208,6 @@ parsing::tokenizer::build_classifier( )
    cls. insert( word( "++" ), sym_PLUSPLUS );
    cls. insert( word( "--" ), sym_MINUSMINUS );
 
-   cls. insert( just( '$' ), sym_DOLLAR );
-
    return minimize( make_deterministic( cls ));
 }
 
@@ -223,14 +220,14 @@ parsing::tokenizer::read_indentation( )
    size_t i = 0; 
    while( inp.has(i+1) && isindentation( inp.peek(i)) )
       ++ i; 
-   return std::pair( sym_INDENTATION, i );
+   return std::pair( sym_WHITESPACE, i );
 }
 
 
 std::pair< parsing::symbolval, size_t >
 parsing::tokenizer::try_flat_comment( )
 {
-   const char start[] = "##";
+   constexpr char start[] = "//";
 
    uint64_t length = 0;
    while( start[ length ] && 
@@ -250,7 +247,7 @@ parsing::tokenizer::try_flat_comment( )
       }
 
       if( !inp. has(1))
-         return { sym_COMMENTERROR, length }; 
+         return { sym_EOFINCOMMENT, length }; 
 
       inp. commit(1); 
       length += 1;
@@ -302,7 +299,7 @@ parsing::tokenizer::try_nested_comment( )
          goto restart;
       } 
       else
-         return { sym_COMMENTERROR, length };
+         return { sym_EOFINCOMMENT, length };
    }
    return { sym_EMPTY, 0 };
 }
@@ -432,8 +429,8 @@ restart:
               
                currentstate = { state_scanning, 0 }; 
                inp. commit( p. second );
-               return symbol( sym_IN, location( inp. filename, start,
-                                        { inp.line, inp.column } ));  
+               return symbol( sym_INDENT, location( inp. filename, start,
+                                          { inp.line, inp.column } ));  
             }
          }
 
@@ -483,7 +480,7 @@ restart:
       if( currentstate. second != 0 )
       {
          -- currentstate. second;
-	 return symbol( sym_OUT, 
+	 return symbol( sym_OUTDENT, 
                    location( inp. filename, start, { inp.line, inp.column } ));
       }
 
@@ -547,12 +544,14 @@ restart:
 
          if( p. second == 0 )
          {
-            // We know that inp. has(1), so we can commit to 1.
+            // We know that inp. has(1), so we can safely commit to 1.
  
-            std::string attr; attr. push_back( inp. peek(0));
+            std::string attr; 
+            attr. push_back( inp. peek(0)); 
             inp. commit(1);
-            return symbol( sym_SCANERROR, location( inp. filename, start,
-                                            { inp. line, inp. column } ));
+            return symbol( sym_SCANERROR, 
+                           location( inp. filename, start,
+                                     { inp. line, inp. column } ), attr );
          }
 
          location loc( inp. filename, start, 
@@ -566,11 +565,11 @@ restart:
 
          switch( p. first )
          {
-         case sym_IDENTIFIER:
+         case sym_VARIABLE:
             {
                auto attr = std::string( inp. view( p. second )); 
                inp. commit( p. second );
-               return symbol( sym_IDENTIFIER, loc, identifier( ) + attr );
+               return symbol( sym_VARIABLE, loc, std::move( attr ));
             }
          case sym_UNITCONST:
             {
@@ -606,11 +605,24 @@ restart:
 
          case sym_INTEGERCONST:
             {
-               bigint res = inp. view( p. second );  
+               auto vw = inp. view( p. second );
+               uint16_t base = 10;
+
+               if( p. second >= 2 && vw[0] == '0' && 
+                   ( vw[1] == 'x' || vw[1] == 'X' ))
+               {
+                  base = 16;
+                  vw. remove_prefix(2);
+               }
+
+               auto res = bigint( vw, base );
                inp. commit( p. second );
-           
-               return symbol( sym_INTEGERCONST, loc, std::move(res) ); 
-            }
+
+               if( res. fits_into< uint64_t > ( ))
+                  return symbol( sym_U64CONST, loc, res. convert<uint64_t> ());
+               else  
+                  return symbol( sym_INTEGERCONST, loc, std::move( res )); 
+            } 
     
          case sym_DOUBLECONST:
             {
@@ -627,7 +639,6 @@ restart:
                   inp. commit( p. second ); 
                   return symbol( sym_SCANERROR, loc, attr ); 
                } 
-  
             }
 
          case sym_SELECTORCONST:
@@ -638,7 +649,7 @@ restart:
                return symbol( sym_SELECTORCONST, loc, usel( attr ));
             }  
 
-         case sym_NORMALSTRINGCONST:
+         case sym_STRINGCONST:
             {
                std::string res; 
                std::cout << "string: " << inp. view( p. second ) << "\n";
@@ -650,7 +661,7 @@ restart:
  
                inp. commit(1);     // The closing "
  
-               return symbol( sym_NORMALSTRINGCONST, loc, res ); 
+               return symbol( sym_STRINGCONST, loc, res ); 
             }
          }
 
@@ -706,14 +717,15 @@ int parsing::tokenizer::read_charinquotes( )
       while( true ) 
       {
          if( c < '0' || c > '7' ) return res; 
-            // Non octal digit.
+            // Not an octal digit.
 
          int res1 = ( res << 3 ) + ( c - '0' ); 
          if( res1 >= 256 ) return res;
-            // This happens when 3 digits, first >= 4.
+            // This happens when there are 3 digits, and the first >= 4.
 
          res = res1; 
-         inp. commit(1); c = inp. peek(0); 
+         inp. commit(1); 
+         c = inp. peek(0); 
       } 
    }
 
@@ -733,8 +745,8 @@ void parsing::test( tokenizer& inp )
 {
    symbol sym = inp. read( );
    std::cout << "--> " << sym << "\n";
-   while ( sym.type != sym_EOF && sym.type != sym_SCANERROR &&
-           sym.type != sym_FILEERROR )
+   while ( sym.val != sym_EOF && sym.val != sym_SCANERROR &&
+           sym.val != sym_FILEERROR )
    {
       sym = inp. read( );
       std::cout << "--> " << sym << "\n";

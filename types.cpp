@@ -24,6 +24,7 @@
 
 int main( int argc, char* arcgv[] ) 
 {
+#if 0
    lexing::filereader read( &std::cin, "std::cin" );
    parsing::tokenizer tok( std::move( read ));
 
@@ -75,6 +76,7 @@ int main( int argc, char* arcgv[] )
       std::cout << run( trans. shared, tr ) << "\n";
       // std::cout << eval. run( tr ) << "\n";
    }
+#endif
 
 #if 0
    diff::approxset set1 = diff::approxset::empty( );
@@ -112,26 +114,23 @@ int main( int argc, char* arcgv[] )
    std::cout << mat << "\n";
 #endif
 
-#if 1
+#if 0
    atm::state q0;
    atm::state q1 = q0 + 1;
    atm::state q2 = q0 + 2;
    atm::state q3 = q0 + 3;
 
-   auto bld1 = atm::builder( );
-   bld1. addlinear( { q0 }, 3 );
+   auto bld1 = atm::oneword( { q1 } );
+   auto bld2 = atm::oneword( { q2, q2 } );
+   auto bld3 = atm::oneword( { q3, q3, q3 } );
 
-   auto bld2 = atm::builder( ); 
-   bld2. addlinear( { q2 }, 1 );
-   std::cout << bld2 << "\n";
-
-   auto bld3 = atm::builder( );
-   bld3. addcircular( { q1, q2 }, 2 );
    std::cout << bld1 << "\n";
    std::cout << bld2 << "\n";
    std::cout << bld3 << "\n";
- 
-   // std::cout << atm::disjunction( { bld1, bld2, bld3 } ) << "\n";
+
+   std::cout << atm::product( { bld1, bld2, bld3 } );
+
+   return 0; 
 #endif
 
    interpreter::program prog;
@@ -160,7 +159,9 @@ int main( int argc, char* arcgv[] )
       // std::cout << trans << "\n";
       atm::evaluator eval = make_evaluator( trans );
       std::cout << eval << "\n";
-
+      if( !eval. det. isAC( ))
+         throw std::logic_error( "automaton is not AC" );
+ 
       std::cout << eval. run( tests::formula( )) << "\n";
 
       prog. automata. emplace( identifier( ) + "fol",

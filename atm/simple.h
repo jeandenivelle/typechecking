@@ -77,6 +77,11 @@ namespace atm
       void print( std::ostream& out ) const; 
 
       bool isdeterministic( ) const;
+      bool isAC( ) const;
+         // True if the set transitions of the automaton has the AC property,
+         // meaning that delta( delta( S, A ), B ) = delta( delta( S, B ), A ).
+         // This method works only when the automaton is deterministic.
+     
    };
 
 }

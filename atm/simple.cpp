@@ -62,6 +62,53 @@ bool atm::simple::isdeterministic( ) const
 }
 
 
+bool atm::simple::isAC( ) const
+{
+   if( delta_epsilon. size( ))
+      throw std::logic_error( "isAC: The automaton has epsilon transitions" );
+
+   for( const auto& first : delta_set )
+   {  
+      // It would be nice if one could use the polymorphic lower_bound
+      // method here, but it is not possible, because one would need
+      // to define a separate order between pairs and single states. 
+      // Pity.
+
+      auto start = first. first. first;
+      auto q1 = first. first. second;
+
+      auto second = 
+              delta_set. lower_bound( std::pair( first. second, state( )) );
+
+      
+      while( second != delta_set. end( ) &&
+             first. second == second -> first. first )
+      {
+         auto q2 = second -> first. second;
+         auto dest = second -> second; 
+        
+         auto p1 = delta_set. find( { start, q2 } );
+         if( p1 != delta_set. end( ))
+         {
+            auto p2 = delta_set. find( { p1 -> second, q1 } );
+            if( p2 != delta_set. end( ))
+            {
+               if( p2 -> second != dest )
+                  return false;
+            }
+            else 
+              return false;
+         }
+         else
+            return false;
+ 
+         ++ second;
+      } 
+   }
+
+   return true;
+}
+
 namespace 
 {
    template<typename D> 

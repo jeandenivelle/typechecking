@@ -1,5 +1,5 @@
 
-// A builder can build only set automata. There are almost
+// A builder can only build set automata. There are almost
 // no operations on tuple automata, so they don't need 
 // a dedicated builder class. 
 
@@ -8,6 +8,7 @@
 
 #include <vector>
 #include <iostream>
+#include <concepts>
 
 #include "state.h"
 
@@ -17,7 +18,8 @@ namespace atm
    struct builder
    {
       size_t nrstates;
-         // 0 is always entry, and nrstates itself is always the exit.
+         // 0 is always the entry point, and nrstates itself is
+         // always the exit point. 
          // There can be no transitions from nrstates.
 
       struct transition
@@ -30,8 +32,9 @@ namespace atm
             : from( from ), element( element ), to( to )
          { } 
 
-         transition moved( size_t dist ) const
-            { return transition( from + dist, element, to + dist ); }
+         template< std::invocable<size_t> F > 
+         transition transformed( const F f ) const
+            { return transition( f( from ), element, f( to )); }
       };
 
       struct epsilon
@@ -43,8 +46,9 @@ namespace atm
             : from( from ), to( to )
          { } 
 
-         epsilon moved( size_t dist ) const
-            { return epsilon( from + dist, to + dist ); } 
+         template< std::invocable<size_t> F >
+         epsilon transformed( const F f ) const
+            { return epsilon( f( from ), f( to )); } 
       };
 
       std::vector< transition > delta_set;
@@ -74,7 +78,11 @@ namespace atm
    };
 
    builder disjunction( const std::vector< builder > & disj );
-      // Builds a disjunction.
+      // Builds the disjunction.
+      // (This is an example of a useless comment).
+
+   builder product( const std::vector< builder > & prod );
+      // It is concatenation, but it is more natural to view it as product.
 
    builder oneword( const std::vector< state > word ); 
 }

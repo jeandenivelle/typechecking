@@ -1,0 +1,50 @@
+
+// Definition of AST.
+
+%dir parsing
+
+%namespace parsing
+
+%define ast ( ast_unit )
+      
+%option never        { ast_never }         => val : never
+%option unit         { ast_unit }          =>
+%option bool         { ast_bool }          => val : bool
+%option char         { ast_char }          => val : char
+%option selector     { ast_sel }           => val : usel
+%option u64          { ast_u64 }           => val : uint64_t
+%option integer      { aat_integer }       => val : bigint
+%option double       { ast_double }        => val : double
+%option string       { ast_string }        => val : std::string
+%option identifier   { ast_identifier }    => # ident : identifier
+
+%option unary            { tup_constr } => sub : ast
+%option binary           { tup_fill } =>   sub1 : ast, sub2 : ast
+%option field            { ast_field } => 
+%option index            { ast_index } =>
+%option nested           { stat_while, stat_if, stat_for, stat_block } =>
+
+%option primtype         { type_never, type_unit, type_bool, type_selector, type_char, 
+                           type_u64, type_integer, type_double } =>
+%option deftype          { type_defined } => # name : identifier 
+%option prop_ident       { prop_ident } => # ident : identifier
+%option prop_unary       { prop_forall } => sub : ast
+%option prop_binary      { prop_and, prop_or, prop_concat } => sub1 : ast, sub2 : ast 
+
+%h_incl {
+   #include "tvm/includes.h"
+   #include "identifier.h"
+   #include "never.h" 
+   #include "usel.h"
+   #include "util/bigint.h"
+   #include "util/print.h"
+   #include "util/indentation.h"
+}
+
+%h_methods {
+	void print( std::ostream& out ) const;
+        void print( std::ostream& out, indentation ind ) const;
+
+}
+
+

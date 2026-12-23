@@ -1,0 +1,192 @@
+
+// Written by Hans de Nivelle
+
+prefix = fol 
+
+clique : 
+   visible struct identifier := 
+      [ c : char ]
+
+<#
+   function addindex( identifier& id, index ind ) => unit 
+      index base = 1
+      while base < ind :
+         base = base * 10
+
+      while base != 0 :
+         id. push_back( '0' + ind % base )
+         base = base / 10
+
+      return trivial  # No need to tell that. 
+
+   identifier( string s )
+      res = constr< identifier > ( )
+      res. ensure( s. size ) 
+      for( char c in s )
+         res. push_back(c)
+      return res 
+
+   __print__( std::ostream& out, identifier ) => &identifier = default;
+#>
+end
+
+
+
+// Recursive definition of Type:
+
+visible struct Identifier :
+   [ comp : String ]
+
+hidden struct Exact :
+   i : U64
+
+struct Type :
+   op : Selector
+   cases op :
+      ?prop | ?obj => 
+      ?struct => def : Exact
+      ?unchecked => id : Identifier
+      ?func => result : Type, [ arg : Type ]
+
+struct VarType :
+   var : String
+   type : Type 
+end
+
+
+// Recursive definition of term:
+
+property nullary : Selector :=
+   ?false | ?error | ?true
+
+property unary : Selector :=
+   ?not | ?prop
+
+property binary : Selector :=
+   ?and | ?or | ?implies | ?equiv |
+   ?lazy_and | ?lazy_implies | ?equals
+
+property quantifier : Selector :=
+   ?forall | ?exists
+
+property binary : Selector :=
+   ?and | ?or | ?implies | ?equiv |
+   
+property quantifier : Selector :=
+   ?forall | ?exists 
+
+struct Term := 
+   op : Selector 
+   cases op :
+      ?exact => ex : Exact
+      ?debruijn =>  index : U64 
+      ?unchecked => id : Identifier
+      nullary => 
+      unary => sub : Term 
+      binary => sub1 : Term, sub2 : Term 
+      quantifier => [ var : VarType ], body : Term
+      ?let => var : VarType, val : Term, body : Term
+      ?apply => [ arg : Term ], func : Term
+      ?lambda => [ var : VarType ], body : Term
+      ?named => sub : Term, [ lab : String ] 
+end
+
+// Properties are tree automata, but they must be top-down evaluable,
+// so we will use a weak form of regular expressions.
+
+property doubleneg : Term :
+   .op( ?neg ) & .sub( .op( ?neg ))
+
+property nnf : Term :=
+   .op( ?exact | ?index | ?identifier | nullary ) | 
+   .op( ?and | ?or | ?lazy_and ) & .sub1( nnf ) & .sub2( nnf )
+   .op( ?equals ) | 
+   .op( quantifier ) & .body( nnf ! ) | 
+   .op( ?apply )
+ 
+Subst := struct
+   [ val : term ]
+
+// -------------------------------------------------------
+
+polymorphic Inspector:
+   function inspect( 
+       ins : mut Inspector, fm : ref Term, var : U64 ) :
+   repeat loop :
+      ins. apply( fm )
+      cases fm. op : 
+         ?exact | ?nullary => return 
+         ?debruijn => return var == index
+         unary => 
+            fm = fm. sub
+            restart loop 
+         binary =>
+            inspect( ins, fm. sub1, var ) :
+            fm = fm. sub2
+            restart loop  
+         quantifier =>
+            var = var + #fm
+            fm = fm. body
+            restart loop
+         ?let => 
+            inspect( ins, fm. val, var ) 
+            var = var + 1
+            fm = fm. body
+            restart loop
+         ?let => 
+            var = var + #fm
+            fm = fm. body
+            restart loop 
+         ?apply =>
+            for i : U64 = 0; i != # fm; i = i + 1 : 
+               inspect( ins, fm. arg[i] ) 
+            fm = fm. func
+            restart loop
+         ?lambda =>
+            var = var + #fm 
+            fm = fm. body
+            restart loop  
+end 
+
+
+function( Replacement ) outermost( mut repl : Replacement,
+                    fm : Term, vardepth : U64 ) :
+   begin
+      var u : U64 = repl. used
+      fm = repl. apply( extr fm )
+      if u != repl. used )
+         return fm
+   end
+      
+   cases fm. sel :
+      ?exact | ?debruijn | ?unchecked | 
+      ?false | ?error | ?true => 
+
+      unary =>
+         fm. sub = outermost( repl, extr fm. sub, vardepth )
+         
+      binary => 
+         fm. sub1 = outermost( repl, extr fm. sub1, vardepth )
+         fm. sub2 = outermost( repl, extr fm. sub2, vardepth )
+
+      quantifier =>
+         fm. body = outermost( repl, extr fm. body, vardepth + # fm )
+         return fm
+
+      ?let =>
+         fm. val = outermost( repl, extr let. val, vardepth )
+         fm. body = outermost( repl, extr. let. body, vardepth + 1 )
+
+      ?apply =>
+         fm. func = outermost( repl, extr fm. func, vardepth )
+         var i : U64 = 0
+         while i != # fm :
+            fm. arg[i] = outermost( extr fm. arg[i] )
+            i = i + 1
+      
+      ?lambda =>
+         fm. body = outermost( repl, extr fm. body )
+ 
+   return fm
+end
+ 

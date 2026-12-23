@@ -35,6 +35,11 @@ interpreter/term.cpp
 interpreter/instruction.h
 interpreter/instruction.cpp
 
+parsing/symbol.h
+parsing/symbol.cpp
+parsing/parser.h
+parsing/parser.cpp
+
 paper/*.aux
 paper/*.dvi
 paper/*.out
