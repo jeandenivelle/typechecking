@@ -148,18 +148,14 @@ atm::stateset atm::run( const simple& smp, const data::tree& tr )
 
    case data::dat_u64:
       {
-         stateset res;
-         for( const auto& u : smp. delta_u64 )
-            res. insert( u. apply( tr. view_u64( ). val( )) );
+         stateset res = apply( smp. delta_u64, tr. view_u64( ). val( ));
          close_eps( smp, res );
          return res;
       }
 
    case data::dat_integer:
       {
-         stateset res;
-         for( const auto& u : smp. delta_integer )
-            res. insert( u. apply( tr. view_integer( ). val( )) );
+         stateset res = apply( smp. delta_integer, tr. view_integer( ). val( ));
          close_eps( smp, res );
          return res;
       }
@@ -168,7 +164,6 @@ atm::stateset atm::run( const simple& smp, const data::tree& tr )
       {
          stateset res = statesinvector( smp. delta_double );
          close_eps( smp, res );
-         std::cout << "double -> " << res << "\n";
          return res;
       }
 

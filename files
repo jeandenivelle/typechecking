@@ -57,9 +57,12 @@
 %dir Source/parsing
 %sources
    location.cpp
-   tokenizer.cpp
    symbol.cpp
+   tokenizer.cpp
+   parser.cpp
    ast.cpp
+   selector.cpp
+   print_ast.cpp
 
 %dir Util
 %sources

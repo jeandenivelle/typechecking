@@ -2,6 +2,8 @@
 #include "tests.h"
 #include "data/constructors.h"
 
+#include "parsing/parser.h"
+
 #if 0
 
 intermediate::function tests::mixing( )
@@ -582,5 +584,26 @@ void tests::add_subst( interpreter::program& prog )
          std::move( lift ))
    );
  
+}
+
+parsing::ast
+tests::callparser( )
+{
+   lexing::filereader read( &std::cin, "std::cin" );
+   parsing::tokenizer tok( std::move( read ));
+
+   // test( tok );
+
+   std::vector< parsing::error > errors;
+   identifier toplevelspace;
+   std::optional< identifier > filespace;
+   parsing::parser prs( errors, toplevelspace, filespace, tok );
+
+   prs. debug = 2; 
+   std::cout << "starting\n";
+
+   parsing::symbol sym = prs. parse( parsing::sym_File, std::cout );
+   std::cout << "parser returned " << sym << "\n";
+
 }
 

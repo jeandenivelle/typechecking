@@ -5,31 +5,37 @@
 
 %namespace parsing
 
-%define ast ( ast_unit )
+%define ast ( unit_const )
       
-%option never        { ast_never }         => val : never
-%option unit         { ast_unit }          =>
-%option bool         { ast_bool }          => val : bool
-%option char         { ast_char }          => val : char
-%option selector     { ast_sel }           => val : usel
-%option u64          { ast_u64 }           => val : uint64_t
-%option integer      { aat_integer }       => val : bigint
-%option double       { ast_double }        => val : double
-%option string       { ast_string }        => val : std::string
-%option identifier   { ast_identifier }    => # ident : identifier
-
+%option never_const    { never_const }     => val : never
+%option unit_const     { unit_const }      =>
+%option bool_const     { bool_const }      => val : bool
+%option char_const     { char_const }      => val : char
+%option sel_const      { sel_const }       => val : usel
+%option u64_const      { u64_const }       => val : uint64_t
+%option integer_const  { integer_const }   => val : bigint
+%option double_const   { double_const }    => val : double
+%option string_const   { string_const }    => val : std::string
+%option identifier     { expr_ident }      => # ident : identifier
+%option apply          { expr_apply }      => [ arg : ast ], # name : identifier
+ 
 %option unary            { tup_constr } => sub : ast
 %option binary           { tup_fill } =>   sub1 : ast, sub2 : ast
 %option field            { ast_field } => 
 %option index            { ast_index } =>
 %option nested           { stat_while, stat_if, stat_for, stat_block } =>
 
-%option primtype         { type_never, type_unit, type_bool, type_selector, type_char, 
+%option primtype         { type_never, type_unit, type_bool, 
+                           type_selector, type_char, 
                            type_u64, type_integer, type_double } =>
-%option deftype          { type_defined } => # name : identifier 
-%option prop_ident       { prop_ident } => # ident : identifier
+%option type_ident       { type_ident } => # name : identifier 
+
+%option prop_ident       { prop_ident } => # name : identifier
+%option prop_selconst    { prop_selconst } => val : usel
 %option prop_unary       { prop_forall } => sub : ast
-%option prop_binary      { prop_and, prop_or, prop_concat } => sub1 : ast, sub2 : ast 
+%option prop_nary      { prop_and, prop_or, prop_concat } => [ sub : ast ]
+       
+%option prop_fieldhas    { prop_fieldhas } => sub : ast, # fld : identifier
 
 %h_incl {
    #include "tvm/includes.h"

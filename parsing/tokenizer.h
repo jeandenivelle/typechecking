@@ -34,12 +34,11 @@ namespace parsing
       std::vector< size_t > levels;
 
       size_t parentheses;
-      size_t minrest; 
+      size_t remaining; 
 
       tokenizer( lexing::filereader&& inp )
          : currentstate( state_start, 0 ),
-           inp( std::move( inp )),
-           parentheses(0), minrest(0) 
+           inp( std::move( inp )) 
       { }
 
       std::pair< symbolval, size_t > read_indentation( );
@@ -61,7 +60,9 @@ namespace parsing
       void commit_indentation( size_t len );
          // Commit to the indentation that is curently in
          // inp. view( len ). We don't adapt levels. 
- 
+
+      void start_scanning( );
+        
       symbol read( );
          // Gets the next symbol, and advances the tokenizer.
 

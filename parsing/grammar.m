@@ -35,7 +35,7 @@
 
 %symbol                            SEPARATOR  // ::
 
-%symbol                            HAS        // @
+%symbol                            WITH       // @
  
 %symbol                            ADD SUB MUL TRUEDIV MOD POW 
 %symbol                            IADD ISUB IMUL ITRUEDIV IMOD IPOW 
@@ -75,12 +75,12 @@
 %symbol          OptIdentifier
 
 %symbol                   ProgSeq 
+%symbol                   Clique Polymorphic
 %symbol                   CliqueSeq PolymorphicSeq ExprTypeListNE 
 %symbol{ ast }                        FieldDecl
 %symbol{ std::vector< ast > }         SimpleFieldLine
 %symbol{ ast }                        SimpleFieldSeq
 %symbol{ ast }                        SimpleType 
-%symbol                   Clique 
 %symbol                   ConstantDef
 %symbol                   FunctionDef 
 %symbol                   Parameters ParameterLine Parameter
@@ -92,6 +92,7 @@
 %symbol{ ast }         Type
 %symbol{ std::vector< std::pair< ast, ast >> } OptionSeq 
 %symbol                      Using
+%symbol                      VarSeq
 
 %parameter{ std::vector< error > }             errors 
 %parameter{ identifier }                       toplevelspace
@@ -169,6 +170,13 @@ ProgSeq => ProgSeq StructDef
          | ProgSeq FunctionDef 
          | ProgSeq ConstantDef
          | ProgSeq Clique
+         | ProgSeq DEF Expr10 : e NL 
+{
+   std::cout << "\n\n";
+   std::cout << "EXPRESSION: " << e << "\n\n\n";
+}
+
+         | ProgSeq Polymorphic
          | ProgSeq Using
          |
          ;
@@ -182,6 +190,10 @@ CliqueSeq => CliqueSeq StructDef
            | CliqueSeq Using 
            |
            ;
+
+Polymorphic => POLYMORPHIC VarSeq COLON NL 
+               INDENT PolymorphicSeq OUTDENT OptEnd
+               ;
 
 PolymorphicSeq => PolymorphicSeq FunctionDef 
                 | PolymorphicSeq StructDef 
@@ -199,34 +211,30 @@ Identifier => VARIABLE : var
    { id += std::move( var ); return id; } 
           ;
 
-%skip
-
 OptEnd    => END NL 
-           |
-           ;
-
-%endskip
+|
+;
 
 Type => SELECTOR           { return ast( type_selector ); } 
-     |  Identifier : id    { return ast( type_defined, std::move( id )); } 
+     |  Identifier : id    { return ast( type_ident, std::move( id )); } 
      ;
 
 
 Property => Property2 : prop 
    { return prop; } 
 | Property : prop1 OR Property2 : prop2         
-   { return ast( prop_or, prop1, prop2 ); } 
+   { return ast( prop_or, { prop1, prop2 } ); } 
 ;
 
 Property2 => Property3 : prop
    { return prop; }  
 | Property2 : prop1 AND Property3 : prop2 
-   { return ast( prop_and, prop1, prop2 ); } 
+   { return ast( prop_and, { prop1, prop2 } ); } 
 ;
 Property3 => Property4 : prop 
    { return prop; } 
 | Property3 : prop1 MUL Property4 : prop2 
-   { return ast( prop_concat, prop1, prop2 ); } 
+   { return ast( prop_concat, { prop1, prop2 } ); } 
 ;
 
 Property4 => Property5 : prop
@@ -235,14 +243,16 @@ Property4 => Property5 : prop
    { return ast( prop_forall, prop ); }
 ;
 
-Property => Identifier:id     
+Property5 => Identifier:id     
    { return ast( prop_ident, id ); } 
+| SELECTORCONST : sel 
+   { return ast( prop_selconst, sel ); } 
+| DOT VARIABLE:fld LPAR Property : prop RPAR 
+   { return ast( prop_fieldhas, prop, identifier( ) + fld ); }  
 ;
 
 %skip
 
-       | SELECTORCONST:sel                                     { return new ast::apply( new ast::fullident( ast::op_eq( )), new ast::constant( sel )); } 
-           | DOT VARIABLE:f LPAR Prop:a RPAR                    { return new ast::fieldhas( ast::exp_scalar, f, std::move(a) ); }  
            ;
 
 OrderedConst => BOOLCONST : b                               { return new ast::constant<bool> (b); } 
@@ -253,7 +263,10 @@ OrderedConst => BOOLCONST : b                               { return new ast::co
 %endskip
 
 PropertyDef  => PROPERTY Identifier COLON Type DEF NL 
-                INDENT Property NL OUTDENT ;
+                INDENT Property : prop NL OUTDENT OptEnd
+{ std::cout << "\n\n";
+  std::cout << "PROPERTY:  " << prop << "\n\n"; 
+};
 
 %skip
 
@@ -280,7 +293,7 @@ SimpleFieldLine => FieldDecl:decl                                       { return
              ;
 
 SimpleType => VARIABLE:var                                              { return new ast::ident( var ); } 
-         | SimpleType:tp HAS Property:a                                { return new ast::restrict( std::move(tp), std::move(a)); } 
+         | SimpleType:tp WITH Property:a                                { return new ast::restrict( std::move(tp), std::move(a)); } 
          ; 
 
 OptionSeq     => OptionSeq:opt Property:a ARROW NL 
@@ -358,7 +371,8 @@ DeclAttrs        =>
                   | sym_HIDDEN 
                   ;
 
-Expr              => Expr:e1 ASSIGN Expr2:e2               { return new ast::apply( new ast::fullident( ast::op_assign( )), std::move(e1), std::move(e2) ); } 
+
+Expr => Expr : e1 ASSIGN Expr2 : e2               { return new ast::apply( new ast::fullident( ast::op_assign( )), std::move(e1), std::move(e2) ); } 
                    | Expr:e1 IADD Expr2:e2                 { return new ast::apply( new ast::fullident( ast::op_iadd( )), std::move(e1), std::move(e2) ); } 
                    | Expr:e1 ISUB Expr2:e2                 { return new ast::apply( new ast::fullident( ast::op_isub( )), std::move(e1), std::move(e2) ); } 
                    | Expr:e1 IMUL Expr2:e2                 { return new ast::apply( new ast::fullident( ast::op_imul( )), std::move(e1), std::move(e2) ); } 
@@ -388,46 +402,79 @@ Expr5       => NOT Expr5: e            { return new ast::apply( new ast::fullide
             | Expr10 : e               { return e; }  
             ; 
 
-Expr10             => Expr11:e1 EQ Expr11:e2                 { return new ast::apply( new ast::fullident( ast::op_eq( )), std::move(e1), std::move(e2) ); } 
-                   | Expr11:e1 NE Expr11:e2                  { return new ast::apply( new ast::fullident( ast::op_ne( )), std::move(e1), std::move(e2) ); } 
-                   | Expr11:e1 LT Expr11:e2                  { return new ast::apply( new ast::fullident( ast::op_lt( )), std::move(e1), std::move(e2) ); } 
-                   | Expr11:e1 GT Expr11:e2                  { return new ast::apply( new ast::fullident( ast::op_gt( )), std::move(e1), std::move(e2) ); } 
-                   | Expr11:e1 LE Expr11:e2                  { return new ast::apply( new ast::fullident( ast::op_le( )), std::move(e1), std::move(e2) ); } 
-                   | Expr11:e1 GE Expr11:e2                  { return new ast::apply( new ast::fullident( ast::op_ge( )), std::move(e1), std::move(e2) ); } 
-                   | Expr11:e1 EL Expr11:e2                  { return new ast::apply( new ast::fullident( ast::op_el( )), std::move(e1), std::move(e2) ); } 
-                   | Expr11:e                                { return e; } 
-                   ; 
+%endskip
 
-Expr11             => Expr11:e1 ADD OptNL Expr12:e2          { return new ast::apply( new ast::fullident( ast::op_add( )), std::move(e1), std::move(e2) ); } 
-                   | Expr11:e1 SUB OptNL Expr12:e2           { return new ast::apply( new ast::fullident( ast::op_sub( )), std::move(e1), std::move(e2) ); } 
-                   | Expr12:e                                { return e; } 
-                   ; 
+Expr10 => Expr11 : e1 EQ Expr11 : e2
+   { return ast( expr_apply, { e1, e2 }, identifier( ) + "__eq__" ); }
+| Expr11 : e1 NE Expr11 : e2
+   { return ast( expr_apply, { e1, e2 }, identifier( ) + "__ne__" ); }
+| Expr11 : e1 LT Expr11 : e2
+   { return ast( expr_apply, { e1, e2 }, identifier( ) + "__lt__" ); }
+| Expr11 : e1 GT Expr11 : e2  
+   { return ast( expr_apply, { e1, e2 }, identifier( ) + "__gt__" ); }
+| Expr11 : e1 LE Expr11 : e2
+   { return ast( expr_apply, { e1, e2 }, identifier( ) + "__le__" ); }
+| Expr11 : e1 GE Expr11 : e2
+   { return ast( expr_apply, { e1, e2 }, identifier( ) + "__ge__" ); }
+| Expr11 : e1 EL Expr11 : e2
+   { return ast( expr_apply, { e1, e2 }, identifier( ) + "__el__" ); }
+| Expr11 : e 
+   { return e; } 
+; 
 
-Expr12             => Expr12:e1 MUL OptNL Expr13:e2          { return new ast::apply( new ast::fullident( ast::op_mul( )), std::move(e1), std::move(e2) ); } 
-                   | Expr12:e1 TRUEDIV OptNL Expr13:e2       { return new ast::apply( new ast::fullident( ast::op_truediv( )), std::move(e1), std::move(e2) ); } 
-                   | Expr12:e1 MOD OptNL Expr13:e2           { return new ast::apply( new ast::fullident( ast::op_mod( )), std::move(e1), std::move(e2) ); } 
-                   | Expr13:e                                { return e; } 
-                   ;
+Expr11 => Expr11 : e1 ADD Expr12 : e2 
+   { return ast( expr_apply, { e1, e2 }, identifier( ) + "__add__" ); } 
+| Expr11 : e1 SUB Expr12 : e2 
+   { return ast( expr_apply, { e1, e2 }, identifier( ) + "__sub__" ); } 
+| Expr12 : e
+   { return e; } 
+; 
 
-Expr13             => Expr14:e1 POW Expr13:e2                { return new ast::apply( new ast::fullident( ast::op_pow( )), std::move(e1), std::move(e2) ); } 
-                   | Expr14:e                                { return e; } 
-                   ;
+Expr12 => Expr12 : e1 MUL Expr13:e2 
+   { return ast( expr_apply, { e1, e2 }, identifier( ) + "__mul__" ); }
+| Expr12 : e1 TRUEDIV Expr13 : e2
+   { return ast( expr_apply, { e1, e2 }, identifier( ) + "__truediv__" ); }
+| Expr12 : e1 MOD Expr13 : e2
+   { return ast( expr_apply, { e1, e2 }, identifier( ) + "__mod( )__" ); } 
+| Expr13 : e 
+   { return e; } 
+;
 
-Expr14             => ADD Expr14:e                           { return new ast::apply( new ast::fullident( ast::op_pos( )), std::move(e) ); } 
-                   | SUB Expr14:e                            { return new ast::apply( new ast::fullident( ast::op_neg( )), std::move(e) ); } 
-                   | Expr20:e                                { return e; } 
-                   ;  
+Expr13 => Expr14 : e1 POW Expr13 : e2
+   { return ast( expr_apply, { e1, e2 }, identifier( ) + "__pow__" ); }
+| Expr14 : e 
+   { return e; } 
+;
 
-Expr20             => Expr21:e PLUSPLUS                      { return new ast::apply( new ast::fullident( ast::op_xpp( )), std::move(e) ); } 
-                   | PLUSPLUS Expr21:e                       { return new ast::apply( new ast::fullident( ast::op_ppx( )), std::move(e) ); } 
-                   | Expr21:e MINUSMINUS                     { return new ast::apply( new ast::fullident( ast::op_xmm( )), std::move(e) ); } 
-                   | MINUSMINUS Expr21:e                     { return new ast::apply( new ast::fullident( ast::op_mmx( )), std::move(e) ); } 
-                   | Expr21:e                                { return e; } 
-                   ;
+Expr14 => ADD Expr14 : e 
+   { return ast( expr_apply, { e }, identifier( ) + "__pos__" ); }
+| SUB Expr14 : e 
+   { return ast( expr_apply, { e }, identifier( ) + "__neg__" ); }
+| Expr20 : e 
+   { return e; } 
+;  
 
-Expr21     => SZ Expr21:e                                { return new ast::apply( new ast::fullident( ast::op_dollar( )), std::move(e) ); } 
-           | Expr30:e                                        { return e; } 
-           ; 
+
+Expr20  => Expr21 : e PLUSPLUS  
+   { return ast( expr_apply, { e }, identifier( ) + "__xpp__" ); } 
+| PLUSPLUS Expr21 : e   
+   { return ast( expr_apply, { e }, identifier( ) + "__ppx__" ); } 
+| Expr21 : e MINUSMINUS 
+   { return ast( expr_apply, { e }, identifier( ) + "__xmm__" ); } 
+| MINUSMINUS Expr21 : e     
+   { return ast( expr_apply, { e }, identifier( ) + "__mmx__" ); } 
+| Expr21 : e 
+   { return e; } 
+;
+
+
+Expr21     => SZ Expr21 : e 
+   { return ast( expr_apply, { e }, identifier( ) + "__sz__" ); }
+| Expr30 : e    
+   { return e; } 
+; 
+
+%skip
 
 Expr30       => Expr30:e LPAR RPAR                                      { return new ast::apply(e); } 
              | Expr30:e LPAR Args:args RPAR                             { return new ast::apply( std::move(e), std::move(args) ); }
@@ -437,18 +484,23 @@ Expr30       => Expr30:e LPAR RPAR                                      { return
              | Expr30:e DOT VARIABLE:f LBRACKET INDENT
                Args:args NL OUTDENT RBRACKET                                { return new ast::fieldindex( std::move(e), f, std::move(args) ); } 
              | Identifier : id                                          { return new ast::fullident( std::move( id )); } 
-             | UNITCONST                                                { return new ast::constant<unit> (); } 
-             | BOOLCONST:b                                              { return new ast::constant<bool> (b); } 
-             | CHARCONST:c                                              { return new ast::constant<char> (c); }  
-             | INTEGERCONST:i                                           { return new ast::constant<bigint> (i); } 
-             | DOUBLECONST:d                                            { return new ast::constant<double> (d); } 
-             | SELECTORCONST:s                                          { return new ast::constant<selector> (s); } 
-             | NORMALSTRINGCONST:s                                      { return new ast::constant<normalstring> (s); } 
+%endskip
+Expr30 => UNITCONST          { return ast( unit_const ); } 
+| BOOLCONST : val            { return ast( bool_const, val ); } 
+| CHARCONST : val            { return ast( char_const, val ); }
+| SELECTORCONST : val        { return ast( sel_const, val ); } 
+| U64CONST: val              { return ast( u64_const, val ); } 
+| INTEGERCONST : val         { return ast( integer_const, val ); } 
+| DOUBLECONST : val          { return ast( double_const, val ); } 
+| STRINGCONST : val          { return ast( string_const, val ); } 
+%skip
              | LPAR Expr:e RPAR                                         { return e; } 
              | LBRACKET RBRACKET                                        { return new ast::apply( new ast::fullident( ast::op_tuple( )) ); } 
              | LBRACKET Args: args RBRACKET                             { return new ast::apply( new ast::fullident( ast::op_tuple( )), std::move( args )); }  
              | LBRACKET NL INDENT Args:args NL OUTDENT RBRACKET                 { return new ast::apply( new ast::fullident( ast::op_tuple( )), std::move( args )); }
+%endskip
              ; 
+%skip
 
 Args         =>  Args:args COMMA OptNL Expr:e                          { args. push_back( std::move(e)); return args; } 
              |   Expr:e                                                { std::vector< ast > args; args. push_back( std::move(e)); return args; }

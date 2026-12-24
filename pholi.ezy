@@ -3,6 +3,29 @@
 
 prefix = fol 
 
+:= 1.2
+:= "this is a string" --
+
+// Recursive definition of term:
+
+property nullary : Selector :=
+   aa * bb | cc & .ff( a & b )
+end
+
+// Properties are tree automata, but they must be top-down evaluable,
+// so we will use a weak form of regular expressions.
+
+property doubleneg : Term :
+   .op( ?neg ) & .sub( .op( ?neg ))
+
+property nnf : Term :=
+   .op( ?exact | ?index | ?identifier | nullary ) |
+   .op( ?and | ?or | ?lazy_and ) & .sub1( nnf ) & .sub2( nnf ) |
+   .op( ?equals ) |
+   .op( quantifier ) & .body( nnf! ) |
+   .op( ?apply )
+end
+
 clique : 
    visible struct identifier := 
       [ c : char ]
@@ -103,15 +126,15 @@ property nnf : Term :=
    .op( ?equals ) | 
    .op( quantifier ) & .body( nnf ! ) | 
    .op( ?apply )
+
  
 Subst := struct
    [ val : term ]
 
 // -------------------------------------------------------
 
-polymorphic Inspector:
-   function inspect( 
-       ins : mut Inspector, fm : ref Term, var : U64 ) :
+polymorphic( Inspector ) :
+   function inspect( mut ins : Inspector, ref fm : Term, var : U64 ) : Unit :=
    repeat loop :
       ins. apply( fm )
       cases fm. op : 

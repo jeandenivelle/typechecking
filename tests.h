@@ -7,6 +7,7 @@
 #include "atm/simple.h"
 #include "intermediate/function.h"
 #include "interpreter/program.h"
+#include "parsing/ast.h"
 
 namespace tests
 {
@@ -31,6 +32,8 @@ namespace tests
 
    void add_subst( interpreter::program& prog );  
       // We try to add substitution and lifting.
+
+   parsing::ast callparser( );
 }
 
 #endif

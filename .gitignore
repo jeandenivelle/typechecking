@@ -39,6 +39,10 @@ parsing/symbol.h
 parsing/symbol.cpp
 parsing/parser.h
 parsing/parser.cpp
+parsing/ast.h
+parsing/ast.cpp
+parsing/selector.cpp
+parsing/selector.h
 
 paper/*.aux
 paper/*.dvi

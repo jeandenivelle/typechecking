@@ -12,7 +12,7 @@ namespace
 
    bool continues_ident( char c )
    {
-      return isalpha(c) || isdigit(c) || c == '_';
+      return isalpha(c) || isdigit(c) || c == '_' ;
    }
 
    // This is used:
@@ -74,7 +74,7 @@ parsing::tokenizer::build_classifier( )
    cls.insert( word( "=>" ), sym_ARROW );
    cls.insert( just( '=' ), sym_ASSIGN );
    cls.insert( word( "::" ), sym_SEPARATOR );
-   cls.insert( word( "@" ), sym_HAS );
+   cls.insert( word( "@" ), sym_WITH );
   
    cls.insert( ( just( ' ' ) | just( '\t' )). plus( ), sym_WHITESPACE );
 
@@ -106,6 +106,8 @@ parsing::tokenizer::build_classifier( )
    cls. insert( word( "restart" ), sym_RESTART );
    cls. insert( word( "exit" ), sym_EXIT );
    cls. insert( word( "return" ), sym_RETURN );
+
+   cls. insert( word( "Selector" ), sym_SELECTOR );
 
    cls. insert( word( "in" ), sym_EL );
 
@@ -335,6 +337,14 @@ void parsing::tokenizer::commit_indentation( size_t len )
 }
 
 
+void 
+parsing::tokenizer::start_scanning( )
+{
+   currentstate = { state_scanning, 0 };
+   parentheses = 0;
+   remaining = 0;
+}
+
 parsing::symbol 
 parsing::tokenizer::read( )
 {
@@ -416,7 +426,7 @@ restart:
                // No change in indentation:
 
                inp. commit( p. second ); 
-               currentstate = { state_scanning, 0 };
+               start_scanning( ); 
                goto restart; 
             }
             else
@@ -427,7 +437,7 @@ restart:
                for( size_t i = indentation. size( ); i != p. second; ++ i )
                   indentation. push_back( inp. peek(i));
               
-               currentstate = { state_scanning, 0 }; 
+               start_scanning( ); 
                inp. commit( p. second );
                return symbol( sym_INDENT, location( inp. filename, start,
                                           { inp.line, inp.column } ));  
@@ -486,7 +496,7 @@ restart:
 
       if( currentstate. first == state_out )
       {
-         currentstate. first = state_scanning;
+         start_scanning( ); 
          goto restart;
       }
 
@@ -511,7 +521,7 @@ restart:
             while( inp. has(1) && inp. peek(0) == '\n' )
                inp. commit(1); 
 
-            if( parentheses || minrest )
+            if( parentheses || remaining )
                goto whitespace;
  
             currentstate = { state_start, 0 };
@@ -571,6 +581,7 @@ restart:
                inp. commit( p. second );
                return symbol( sym_VARIABLE, loc, std::move( attr ));
             }
+
          case sym_UNITCONST:
             {
                inp. commit( p. second );
@@ -664,10 +675,29 @@ restart:
                return symbol( sym_STRINGCONST, loc, res ); 
             }
          }
+ 
+         // This solves a problem that the 2021 version had:
+
+         if( p. first == sym_OR || p. first == sym_AND )
+            remaining = 1;
+         else
+            remaining = 0;
+
+         if( p. first == sym_LPAR || p. first == sym_LBRACKET || p. first == sym_LBRACE )
+         {
+            ++ parentheses;
+         }
+
+         if( p. first == sym_RPAR || p. first == sym_RBRACKET || p. first == sym_RBRACE )
+         {
+            if( parentheses > 0 )
+               -- parentheses;
+         }
 
          inp. commit( p. second );
          return symbol( p. first, loc );
       }
+
    case state_error:
       return symbol( sym_FILEERROR, 
                       location( start, fileposition( inp.line, inp.column ) ) );
