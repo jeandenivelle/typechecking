@@ -3,6 +3,8 @@
 #include "data/constructors.h"
 #include "cacher.h"
 
+#if 0
+
 interpreter::valorref 
 interpreter::call( const program* prog, 
                    program::function_iterator func, 
@@ -245,3 +247,4 @@ void interpreter::configuration::print( std::ostream& out ) const
       out << "   " << v << "\n";
 }
 
+#endif

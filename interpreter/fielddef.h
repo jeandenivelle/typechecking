@@ -15,7 +15,6 @@ namespace interpreter
    inline std::ostream& operator << ( std::ostream& out, fieldcategory cat )
       { out << getcstring( cat ); return out; }
 
-
    struct fielddef
    {
       fieldcategory cat;  

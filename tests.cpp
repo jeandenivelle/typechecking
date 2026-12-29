@@ -497,6 +497,7 @@ data::tree tests::formula( )
 
    auto zero = data::constr_string( "zero" );
 
+
    zero = data::constr_tuple( 
       { data::constr_sel( "?appl" ), zero, 
         data::constr_array( {} ) } );
@@ -526,18 +527,26 @@ data::tree tests::formula( )
 }
 
 
-void tests::add_subst( interpreter::program& prog )
+void tests::add_outermost( interpreter::program& prog )
 {
    using namespace interpreter;
 
    auto folid = identifier( ) + "fol";
    auto standard = identifier( ) + "std";
 
-   interpreter::usercode lift;
+   interpreter::usercode outermost;
 
    {
-      block init; 
+      block start; 
 
+      start. append( instruction( ins_createvar ));
+      start. append( instruction( ins_scalfield, identifier( ) + "used",
+                                  flatterm( flat_debruijn, (size_t) 3 )));
+      start. append( instruction( ins_comment, "creates a new variable" ));
+      start. append( instruction( ins_init, (size_t) 1,  
+                        flatterm( flat_debruijn, (size_t) 0 )));
+
+#if 0
       auto br = instruction(
          ins_branch, 
          term( tm_fieldof,
@@ -548,8 +557,11 @@ void tests::add_subst( interpreter::program& prog )
               { data::constr_sel( "?forall" ), 2u }} );
       init. append( std::move( br ));
       lift. blocks. emplace( 0, std::move( init ));
+#endif
+      std::cout << start << "\n";
    }
 
+#if 0
    {
       block quant;
       quant. append( instruction( ins_nop ));
@@ -573,8 +585,6 @@ void tests::add_subst( interpreter::program& prog )
       lift. blocks. emplace( 3u, std::move( quantloop ));
    }
 
-   std::cout << lift << "\n";
-
    prog. insert( identifier( ) + "lift", 
       interpreter::function( 
          { { folid + "form", folid + "form" },
@@ -583,6 +593,7 @@ void tests::add_subst( interpreter::program& prog )
          flav_val, { folid + "form", folid + "form" }, 
          std::move( lift ))
    );
+#endif
  
 }
 

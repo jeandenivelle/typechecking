@@ -48,7 +48,7 @@
                                       // Used in adjectives and 
                                       // as logical operators. 
 %symbol                            PLUSPLUS MINUSMINUS
-%symbol                            SZ   // '#' 
+%symbol                            LEN   // '#' 
 %symbol                            WHILE FOR IF ELSE SWITCH SCOPE
 %symbol                            RESTART EXIT RETURN ABORT
 %symbol                            USING PROPERTY
@@ -468,7 +468,7 @@ Expr20  => Expr21 : e PLUSPLUS
 ;
 
 
-Expr21     => SZ Expr21 : e 
+Expr21     => LEN Expr21 : e 
    { return ast( expr_apply, { e }, identifier( ) + "__sz__" ); }
 | Expr30 : e    
    { return e; } 

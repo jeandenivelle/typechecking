@@ -11,11 +11,18 @@ namespace interpreter
 
    struct property
    {
-      identifier automaton;
-      identifier label;
+      identifier maintype; 
+         // This is the name of a main (unrefined) type. 
+         // In the program, types are mapped to deterministic automata.
+         // Every data tree has a type, and a state in the
+         // automaton of this type. 
+
+      identifier subtype;
+         // A subtype is defined by a subset of the states of the 
+         // automaton for the type.
 
       void print( std::ostream& out ) const
-         { out << "label " << label << " of automaton " << automaton; }
+         { out << "subtype " << subtype << " of type " << maintype; }
    };
 
 }

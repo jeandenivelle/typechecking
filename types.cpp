@@ -1,5 +1,4 @@
 
-
 #include "interpreter/program.h"
 
 #include "data/constructors.h"
@@ -23,21 +22,21 @@
 
 int main( int argc, char* arcgv[] ) 
 {
-#if 1
+#if 0
    auto res = tests::callparser( );
    std::cout << res << "\n";
-   return 0;
+   // return 0;
 
    auto prim = interpreter::primitive( interpreter::prim_add );
    std::cout << prim << "\n";
 
-   auto tr = data::constr_tuple( { data::tree( data::dat_unit ),
-                            data::tree( data::dat_bool, true ),
-                            data::tree( data::dat_u64, (uint64_t) 400 ), 
-                            data::tree( data::dat_integer, bigint( 500 )),
-                            data::tree( data::dat_double, 3.1415 ),
-                            data::tree( data::dat_unit ),
-                            data::tree( data::dat_char, 'b' ) } );
+   auto tr = data::constr_tuple( { data::constr_unit( ),
+                            data::constr_bool( true ),
+                            data::constr_u64( (uint64_t) 400 ), 
+                            data::constr_integer( bigint( 500 )),
+                            data::constr_double( 3.1415 ),
+                            data::constr_unit( ),
+                            data::constr_char( 'b' ) } );
    std::cout << tr << "\n";
 
    auto ex = regexp::tuple( { regexp::expr( regexp::type_unit ),
@@ -150,8 +149,9 @@ int main( int argc, char* arcgv[] )
 
       atm::translator trans;
       trans. insert( defs );
-   
+  
       std::cout << tests::formula( ) << "\n";
+      std::cout << "nee toch niet\n";
       // std::cout << trans << "\n";
       atm::evaluator eval = make_evaluator( trans );
       std::cout << eval << "\n";
@@ -176,27 +176,20 @@ int main( int argc, char* arcgv[] )
                                make_evaluator( trans ));
    } 
 
-   tests::add_subst( prog );
+   tests::add_outermost( prog );
    std::cout << prog << "\n";
+
+   return 0;
 
    std::vector< interpreter::valorref > vals;
    vals. emplace_back( interpreter::flav_val, tests::formula( ));
    vals. emplace_back( interpreter::flav_val, data::constr_u64(2));
    vals. emplace_back( interpreter::flav_val, data::constr_u64(3));
 
+   return 0;
    call( &prog, prog. functions. find( identifier( ) + "lift" ), 
          std::move( vals ));
 
-   return 0;
-
-#if 0
-   auto f = tests::mixing( );
-   // auto f = tests::repeated( );
-   std::cout << f << "\n";
-   f = tests::arrayconv( );
-   std::cout << f << "\n";
-#endif
-   return 0;
 
 #if 0
    types. insert( { "modal", modal( ) } ); 

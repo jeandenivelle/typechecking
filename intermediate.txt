@@ -1,0 +1,24 @@
+
+Functions:
+   add:
+( label std::u64 of automaton std, label std::u64 of automaton std ) -> val : label std::u64 of automaton std
+   primitive #0   lift:
+( label fol::form of automaton fol::form, label std::u64 of automaton std::u64, label std::u64 of automaton std::u64 ) -> val : label fol::form of automaton fol::form
+User Code:
+
+#0: Block:
+   0 :   branch( ( #2 ). sel, <def> -> 100, ?equals -> 1, ?forall -> 2 )
+
+#2: Block:
+   0 :   nop
+   1 :   push 0
+   2 :   goto 3
+
+#3: Block:
+   0 :   nop
+   1 :   push lt( #0, size( #3 ) )
+
+   size:
+( label fol::form of automaton fol ) -> val : label std::u64 of automaton std
+   primitive #1
+

@@ -9,7 +9,7 @@ namespace interpreter
    class block
    {
       std::vector< instruction > instr;
-  
+ 
    public:
       block( ) noexcept = default;
       block( block&& ) noexcept = default;
@@ -32,4 +32,5 @@ namespace interpreter
 }
 
 #endif
+
 

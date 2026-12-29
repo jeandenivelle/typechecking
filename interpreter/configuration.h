@@ -25,6 +25,8 @@ namespace interpreter
       std::vector< data::tree > temporaries;
          // Should be cleared after every expression, same way as in C++.
 
+      bool committed;    
+         // When committed, failure is an error. 
       bool tracing;
 
       configuration( const program* prog, program::function_iterator func,
@@ -40,7 +42,7 @@ namespace interpreter
       const instruction& getinstruction( ) const
          { return blk -> second. at( index ); }
 
-      valorref eval( const term& tm );
+      // valorref eval( const term& tm );
          // We are not const, because valorref may be a non-const reference to
          // a local variable.
 

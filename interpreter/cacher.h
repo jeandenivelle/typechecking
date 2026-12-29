@@ -23,23 +23,23 @@ namespace interpreter
 
       bool state_accepts( const property& prop, atm::state q ) const
       {
-         return prog -> automata. at( prop. automaton ). 
-                   accept. at(q). contains( prop. label );
+         return prog -> automata. at( prop. maintype ). 
+                   accept. at(q). contains( prop. subtype );
       }
 
       bool has( const data::tree* tr, const property& prop )
       {
          std::cout << *tr << " has " << prop << "\n";
-         auto id = finalstates. find( prop. automaton );
+         auto id = finalstates. find( prop. maintype );
          if( id != finalstates. end( ))
          {
             auto fin = id -> second. find( tr );
             if( fin != id -> second. end( ))
                return state_accepts( prop, fin -> second );
          }
-         auto qfinal = prog -> automata. at( prop. automaton ). run( *tr ); 
+         auto qfinal = prog -> automata. at( prop. maintype ). run( *tr ); 
          std::cout << "qfinal = " << qfinal << "\n";
-         finalstates[ prop. automaton ][ tr ] = qfinal; 
+         finalstates[ prop. maintype ][ tr ] = qfinal; 
          return state_accepts( prop, qfinal );
       }
 

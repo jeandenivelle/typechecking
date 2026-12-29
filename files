@@ -46,14 +46,15 @@
 %sources
    selector.cpp
    valorref.cpp
+   flatterm.cpp
    instruction.cpp
-   term.cpp
+   block.cpp
    program.cpp
+   printing.cpp
    fielddef.cpp
    primitive.cpp
    configuration.cpp
    overloadset.cpp
-
 %dir Source/parsing
 %sources
    location.cpp
@@ -128,8 +129,8 @@
 %out
    selector.h
    selector.cpp
-   term.h
-   term.cpp
+   flatterm.h
+   flatterm.cpp
    instruction.h
    instruction.cpp
 

@@ -26,17 +26,6 @@ namespace interpreter
       return out;
    }
 
-#if 0
-   // Needed for procedures, but not for functions.
-
-   struct parameter
-   {
-      direction dir; 
-      property precond;
-
-      void print( std::ostream& out ) const;
-   };
-#endif
 
    struct function
    {
@@ -92,8 +81,8 @@ namespace interpreter
          std::multimap< identifier, function > :: const_iterator;
 
       program( ) noexcept = default;
-      program( const program& ) = default;
-      program& operator = ( const program& ) = default;
+      program( program&& ) noexcept = default;
+      program& operator = ( program&& ) noexcept = default;
 
       void insert( identifier name, fielddef fld )
          { fields. emplace( name, std::move( fld )); }

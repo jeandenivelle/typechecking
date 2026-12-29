@@ -133,10 +133,10 @@ Subst := struct
 
 // -------------------------------------------------------
 
-polymorphic( Inspector ) :
-   function inspect( mut ins : Inspector, ref fm : Term, var : U64 ) : Unit :=
+polymorphic Inspector :
+   function inspect( ref ins : Inspector, constref fm : Term, vardepth : U64 ) : Unit :=
    repeat loop :
-      ins. apply( fm )
+      ins. apply( fm, depth )
       cases fm. op : 
          ?exact | ?nullary => return 
          ?debruijn => return var == index
@@ -148,7 +148,7 @@ polymorphic( Inspector ) :
             fm = fm. sub2
             restart loop  
          quantifier =>
-            var = var + #fm
+            var = var + # fm
             fm = fm. body
             restart loop
          ?let => 
@@ -171,12 +171,12 @@ polymorphic( Inspector ) :
             restart loop  
 end 
 
-
-function( Replacement ) outermost( mut repl : Replacement,
-                    fm : Term, vardepth : U64 ) :
+polymorphic Replacement : 
+   function outermost( ref repl : Replacement,
+                       fm : Term, vardepth : U64 ) :
    begin
       var u : U64 = repl. used
-      fm = repl. apply( extr fm )
+      fm = repl. apply( extr fm, vardepth )
       if u != repl. used )
          return fm
    end

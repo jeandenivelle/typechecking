@@ -190,7 +190,7 @@ parsing::tokenizer::build_classifier( )
    cls. insert( just( '|' ), sym_OR );
    cls. insert( just( '&' ), sym_AND );
    cls. insert( just( '!' ), sym_NOT );
-   cls. insert( just( '#' ), sym_SZ );
+   cls. insert( just( '#' ), sym_LEN );
 
    cls.insert( word( "==" ), sym_EQ );
    cls.insert( word( "!=" ), sym_NE );

@@ -6,6 +6,11 @@
 
 %define tree ( dat_unit )
 
+%prefix type : std::optional< typestate >
+   // This field was added on 2026.12.25.
+   // I am assuming that every tree, with the exception
+   // of arrays, have a type. Arrays never have a type. 
+
 %option never     { dat_never }     => val : never
 %option unit      { dat_unit }      => 
 %option bool      { dat_bool }      => val : bool
@@ -17,15 +22,14 @@
 
 %option tuple { dat_tuple } => [ val : tree ]
    // We are agnostic about the question whether
-   // the tuple is stored in place, or below a pointer.
+   // the tuple is stored in place or below a pointer.
 
 %option array { dat_array } => [ val : tree ] 
-   // Always under a pointer. 
 
 %h_incl {
    #include <initializer_list>
-   #include <concepts>
-
+   #include <optional>
+   #include "typestate.h"
    #include "tvm/includes.h"
    #include "tvm/unit.h" 
    #include "never.h"

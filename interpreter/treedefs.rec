@@ -1,45 +1,55 @@
 
 %dir interpreter
-
-// We use duck typing here. Our main concern at this point,
-// is checking if the variable taxonomy (using values/references
-// in a non-standard way to preserve value semantics as much as possible)
-// would work.
-
 %namespace interpreter
 
-%define term       ( tm_variable )
+// A constant or a variable:
 
-%option variable   { tm_variable } => # index : size_t
-%option constant   { tm_constant } => # val : data::tree
-%option fieldof    { tm_fieldof } => tm : term, # name : identifier
-%option apply      { tm_apply } => [ arg : term ], # name : identifier
+%define flatterm ( flat_unitconst )
+
+%option debruijn       { flat_debruijn } => # index : size_t 
+
+%option unitconst      { flat_unitconst } =>
+%option boolconst      { flat_boolconst } => # val : bool
+%option charconst      { flat_charconst } => # val : char
+%option selconst       { flat_selconst } => # val : usel
+%option u64const       { flat_u64const } => # val : size_t
+%option integerconst   { flat_integer }  => # val : bigint 
+%option doubleconst    { flat_doubleconst } => # val : double
+
+%option some_bool      { flat_some_bool } =>
+%option some_char      { flat_some_char } =>
+%option some_u64       { flat_some_u64 } =>
+%option some_integer   { flat_some_integer } =>
+%option some_double    { flat_some_double } =>
 
 %h_incl {
    #include "tvm/includes.h"
-   #include "data/tree.h"
-   #include "identifier.h"
+   #include "usel.h" 
+   #include "util/bigint.h"
 }
 
 %h_methods {
-      void print( std::ostream& ) const;
+   void print( std::ostream& out ) const;
 }
 
 %define instruction   ( ins_nop )
 
 %option nop           { ins_nop } =>
-%option branch        { ins_branch } =>
-   pivot : term, dflt: size_t, [ choice : data::tree, target : size_t ] 
-
-%option push          { ins_push } => tm : term
-%option assign        { ins_assign } => tm : term, # var : std::string
-%option goto          { ins_goto } => target : size_t
-%option procedure     { ins_procedure } => [ arg : term ], # name : identifier
+%option comment       { ins_comment } => # blah : std::string
+%option createvar     { ins_createvar } =>   // Create unitialized variable.
+%option scalfield     { ins_scalfield } => 
+                           # dest : flatterm, tm : flatterm, name : identifier
+%option repfield      { ins_repfield } => tm : flatterm
+%option init          { ins_init } => # ind : size_t, val : flatterm
+%option branch        { ins_branch } => [ cond : property, label : size_t ]
+%option goto          { ins_goto } => label : size_t
+%option call          { ins_procedure } => [ arg : flatterm ], # name : identifier
 
 %h_incl {
    #include "tvm/includes.h"
    #include "valorref.h"
-   #include "term.h"
+   #include "property.h"
+   #include "flatterm.h"
 }
 
 %h_methods {

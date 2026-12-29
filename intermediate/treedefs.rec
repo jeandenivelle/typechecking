@@ -46,7 +46,7 @@
    // fields are initially empty. 
 
 %option call { flat_call } => [ v : variable ], # func: size_t
-   // A function returning nothing, in fact returns a unit.
+   // A function returning nothing, secretly returns a unit.
 
 %h_incl {
    #include <optional>

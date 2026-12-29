@@ -30,8 +30,7 @@ namespace tests
    data::tree nat( unsigned int n );
       // Produce natural number n. 
 
-   void add_subst( interpreter::program& prog );  
-      // We try to add substitution and lifting.
+   void add_outermost( interpreter::program& prog );  
 
    parsing::ast callparser( );
 }
