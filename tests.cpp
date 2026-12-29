@@ -539,13 +539,20 @@ void tests::add_outermost( interpreter::program& prog )
    {
       block start; 
 
-      start. append( instruction( ins_createvar ));
-      start. append( instruction( ins_scalfield, identifier( ) + "used",
-                                  flatterm( flat_debruijn, (size_t) 3 )));
-      start. append( instruction( ins_comment, "creates a new variable" ));
-      start. append( instruction( ins_init, (size_t) 1,  
-                        flatterm( flat_debruijn, (size_t) 0 )));
+      start. append( instruction( ins_create ));
+      start. append( instruction( ins_ref, (size_t) 3 ));
 
+      start. append( instruction( ins_cref_scalfield, 0, identifier( ) + "used" ));
+         // Of #0, and pops it.
+
+      start. append( instruction( ins_comment, "initializes the variable above (with a cref)" ));
+
+      start. append( instruction( ins_comment, "preparing for the call of apply" ));
+      start. append( instruction( ins_create ));
+      start. append( instruction( ins_ref, (size_t) 4 ));
+      start. append( instruction( ins_extr, (size_t) 4 ));
+      start. append( instruction( ins_ref, (size_t) 4 ));
+      start. append( instruction( ins_call, (size_t) 3, identifier( ) + "apply", 3 ));
 #if 0
       auto br = instruction(
          ins_branch, 
@@ -581,7 +588,7 @@ void tests::add_outermost( interpreter::program& prog )
                              term( tm_apply, { term( tm_variable, 3 ) },
                                    identifier( ) + "size" ) },
                              identifier( ) + "lt" ) ));
-
+     
       lift. blocks. emplace( 3u, std::move( quantloop ));
    }
 
@@ -596,6 +603,7 @@ void tests::add_outermost( interpreter::program& prog )
 #endif
  
 }
+
 
 parsing::ast
 tests::callparser( )

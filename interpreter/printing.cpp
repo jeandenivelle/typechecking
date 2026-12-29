@@ -6,9 +6,15 @@ void interpreter::flatterm::print( std::ostream& out ) const
 {
    switch( sel( ))
    {
+#if 0
    case flat_debruijn:
-      out << "#" << view_debruijn( ). index( );
+      out << '#' << view_debruijn( ). index( );
       return;
+
+   case flat_extr_debruijn:
+      out << "extr #" << view_debruijn( ). index( );
+      return;
+#endif
 
 #if 0
    case tm_constant:
@@ -50,14 +56,26 @@ void interpreter::instruction::print( std::ostream& out ) const
       out << "   // " << view_comment( ). blah( );
       return;
 
-   case ins_createvar:
+   case ins_create:
       out << "createvar";
       return;
 
-   case ins_scalfield:
+   case ins_ref:
+      out << "ref #" << view_debruijn( ). ind( );
+      return;
+
+   case ins_copy: 
+      out << "copy #" << view_debruijn( ). ind( );
+      return;
+
+   case ins_extr:
+      out << "extr #" << view_debruijn( ). ind( );
+      return;
+
+   case ins_cref_scalfield:
       {
-         auto fld = view_scalfield( );
-         out << "scalfield " << fld. tm( ) << ". " << fld. name( );
+         auto scal = view_scalfield( );
+         out << "scalfield #" << scal. ind( ) << " <- ." << scal. name( );
          return;
       }
 
@@ -65,6 +83,14 @@ void interpreter::instruction::print( std::ostream& out ) const
       {
          auto init = view_init( );
          out << "init #" << init. ind( ) << " <- " << init. val( );
+         return;
+      }
+
+   case ins_call:
+      {
+         auto call = view_call( );
+         out << '#' << call. ind( ) << " <- call " << call. name( );
+         out << '/' << call. arity( );
          return;
       }
 
@@ -134,8 +160,6 @@ interpreter::program::field_iterator
 interpreter::program::resolve( valorref& arg, const identifier& fld ) const
 {
    std::cout << "Resolve:\n";
-#if 0
-#endif
 }
 #endif
 

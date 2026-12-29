@@ -2,11 +2,9 @@
 %dir interpreter
 %namespace interpreter
 
-// A constant or a variable:
+// A constant or a variable (this class will be deleted!). 
 
 %define flatterm ( flat_unitconst )
-
-%option debruijn       { flat_debruijn } => # index : size_t 
 
 %option unitconst      { flat_unitconst } =>
 %option boolconst      { flat_boolconst } => # val : bool
@@ -36,14 +34,16 @@
 
 %option nop           { ins_nop } =>
 %option comment       { ins_comment } => # blah : std::string
-%option createvar     { ins_createvar } =>   // Create unitialized variable.
-%option scalfield     { ins_scalfield } => 
-                           # dest : flatterm, tm : flatterm, name : identifier
+%option create        { ins_create } =>   // Create unitialized variable.
+%option debruijn      { ins_ref, ins_copy, ins_extr } => # ind : size_t 
+
+%option scalfield     { ins_cref_scalfield, ins_extr_scalfield } => 
+                                              # ind : size_t, name : identifier
 %option repfield      { ins_repfield } => tm : flatterm
 %option init          { ins_init } => # ind : size_t, val : flatterm
 %option branch        { ins_branch } => [ cond : property, label : size_t ]
-%option goto          { ins_goto } => label : size_t
-%option call          { ins_procedure } => [ arg : flatterm ], # name : identifier
+%option goto          { ins_goto } => # label : size_t
+%option call          { ins_call } => # ind : size_t, name : identifier, arity : size_t
 
 %h_incl {
    #include "tvm/includes.h"

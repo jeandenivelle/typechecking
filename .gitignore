@@ -30,8 +30,8 @@ atm/convresult.cpp
 
 interpreter/selector.h
 interpreter/selector.cpp
-interpreter/term.h
-interpreter/term.cpp
+interpreter/flatterm.h
+interpreter/flatterm.cpp
 interpreter/instruction.h
 interpreter/instruction.cpp
 
